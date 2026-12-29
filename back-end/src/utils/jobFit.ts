@@ -1,5 +1,5 @@
 import { jobKeywords, keywordMatcher } from './jobKeywords';
-import { cvEvidence, overstatesRole, statedIn, unsupportedEdit, worthwhileEdit } from './supportedCvEdits';
+import { cvEvidence, joinsFacts, overstatesRole, statedIn, unsupportedEdit, withoutJoinedFacts, worthwhileEdit } from './supportedCvEdits';
 
 /**
  * What tailoring can offer beyond the model's bullet edits. A CV whose bullets already
@@ -68,10 +68,10 @@ export function supportedSummary(cvData: Item, proposed: unknown, jobDescription
   if (!next) return current;
   const evidence = cvEvidence(cvData);
   // A rewrite that drops a figure or a tool is worse than what the candidate wrote.
-  if (current) return unsupportedEdit(evidence, next, jobDescription) || !worthwhileEdit(current, next) ? current : next;
+  if (current) return unsupportedEdit(evidence, next, jobDescription) || !worthwhileEdit(current, next) || joinsFacts(cvData, next) ? current : next;
   // There is no original wording to compare a new summary with, so every word needs to come from the CV.
-  return next.split(/(?<=[.!?])\s+/).filter(sentence =>
-    !unsupportedEdit(evidence, sentence, jobDescription) && statedIn(`${evidence}\n${JOINING}`, sentence, 1)).join(' ');
+  return withoutJoinedFacts(cvData, next.split(/(?<=[.!?])\s+/).filter(sentence =>
+    !unsupportedEdit(evidence, sentence, jobDescription) && statedIn(`${evidence}\n${JOINING}`, sentence, 1)).join(' '));
 }
 
 /** The suggestions shown for review: checked wording edits, then reordering of the CV's own text. */
