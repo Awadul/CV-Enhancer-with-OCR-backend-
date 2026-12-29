@@ -63,11 +63,12 @@ const HELPED = /\b(?:helped|helping|assist|supported|supporting|contribut|involv
 /** One line only: "Helped enter orders" must not become "Entered orders". */
 export const overstatesRole = (line: string, proposed: string) => HELPED.test(line) && !HELPED.test(proposed);
 
-/** Whether a one-line suggestion is worth showing: it changes something and keeps every figure. */
+/** Whether a one-line suggestion is worth showing: it changes something and keeps every figure and named tool. */
 export const worthwhileEdit = (line: string, proposed: string) => {
   const kept = new Set(numbersIn(proposed));
   const wording = (value: string) => plain(value.replace(/\b(?:an?|the)\b/gi, ' '));
-  return wording(line) !== wording(proposed) && numbersIn(line).every(number => kept.has(number));
+  const names = keywordMatcher([proposed]);
+  return wording(line) !== wording(proposed) && numbersIn(line).every(number => kept.has(number)) && namedTerms(line).every(names);
 };
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
@@ -95,6 +96,23 @@ function evidenceFrom(value: unknown, depth = 0): string[] {
   if (!value || typeof value !== 'object' || depth > 8) return [];
   if (Array.isArray(value)) return value.flatMap(entry => evidenceFrom(entry, depth + 1));
   return Object.entries(value).flatMap(([key, entry]) => (NOT_EVIDENCE.has(key) ? [] : evidenceFrom(entry, depth + 1)));
+}
+
+/** The CV's own wording, one value per line, without contact details, links or dates. */
+export const cvEvidence = (cvData: unknown) => evidenceFrom(cvData).join('\n');
+
+/** Past forms that share no stem with the verb, so "built" can support "building". */
+const PAST = new Map(`built build,wrote write,written write,led lead,ran run,gave give,given give,taught teach,made make,took take,taken take,kept keep,sold sell,grew grow,grown grow,
+  held hold,met meet,drove drive,driven drive,oversaw oversee,brought bring,bought buy,won win,sent send,spoke speak,began begin,dealt deal,drew draw,drawn draw,chose choose,fed feed,cut cut`
+  .split(',').map(pair => pair.trim().split(' ') as [string, string]));
+const verbStem = (word: string) => { const key = canonical(word); return stem(PAST.get(key) || key).replace(/e$/, ''); };
+
+/** Whether at least `share` of the meaningful words in `value`, and every number, appear in `source`. */
+export function statedIn(source: string, value: string, share = 0.85): boolean {
+  const known = new Set(numbersIn(source));
+  if (numbersIn(value).some(number => !known.has(number))) return false;
+  const have = new Set(lettersOf(source).map(verbStem)), words = lettersOf(value).filter(word => word.length > 1 && !isFiller(word));
+  return words.length > 0 && words.filter(word => have.has(verbStem(word))).length / words.length >= share;
 }
 
 /** `droppable`: trimming may remove a whole entry. Jobs and education always stay. */

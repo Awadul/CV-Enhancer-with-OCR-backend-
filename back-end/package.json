@@ -22,7 +22,7 @@
     "migrations:bundle": "node scripts/build-migration-bundle.cjs",
     "test:trust": "tsc && node tests/trustPolicy.test.cjs && node tests/trustRoutes.test.cjs && node tests/trustMigration.test.mjs",
     "test:tailoring": "tsc && node tests/tailoringAccess.test.cjs && node tests/guestTailoringMigration.test.mjs && node tests/cvImport.test.cjs && node tests/cvImportProgress.test.cjs",
-    "test:guest-services": "tsc && node tests/publicJobPage.test.cjs && node tests/guestJobSearch.test.cjs && node tests/tailoringClaims.test.cjs && node tests/remoteJobs.test.cjs && node tests/publicJobNetwork.test.cjs && node tests/requestFaults.test.cjs"
+    "test:guest-services": "tsc && node tests/publicJobPage.test.cjs && node tests/guestJobSearch.test.cjs && node tests/tailoringClaims.test.cjs && node tests/remoteJobs.test.cjs && node tests/publicJobNetwork.test.cjs && node tests/requestFaults.test.cjs && node tests/jobFit.test.cjs && node tests/faithfulImport.test.cjs && node tests/pdfBrowser.test.cjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.38.4",
