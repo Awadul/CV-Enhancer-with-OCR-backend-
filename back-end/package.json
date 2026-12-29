@@ -11,7 +11,7 @@
     "test:ats": "tsc && node tests/atsChecker.test.cjs && node tests/supportedCvEdits.test.cjs",
     "eval:guard": "tsc && node evaluation/claimGuard.cjs",
     "eval:live": "tsc && node evaluation/liveTailoring.cjs",
-    "test:migrations": "tsc && node tests/migrations.test.mjs",
+    "test:migrations": "tsc && node tests/migrations.test.mjs && node tests/savedBiosMigration.test.mjs",
     "typecheck": "tsc --noEmit",
     "test:billing": "tsc && node tests/billingPolicy.test.cjs",
     "check:release": "npm run typecheck && npm run test:ai-access && npm run test:billing && npm run test:ats && npm run test:migrations && npm run test:trust && npm run test:tailoring && npm run test:local-check-limits && npm run test:guest-services",
