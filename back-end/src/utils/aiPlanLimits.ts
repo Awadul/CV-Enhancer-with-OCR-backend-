@@ -22,4 +22,14 @@ export const AI_PLAN_LIMITS = {
   resume_polish: { starter: 0, pro: 0, premium: 999, enterprise: 999 },
 } as const;
 
+/**
+ * Published limits on saved items and daily job searches. The database enforces these too:
+ * `plan_item_limit` in migrations/20261229_published_limits.sql, compared in tests/publishedLimits.test.mjs.
+ */
+export const PLAN_ITEM_LIMITS = {
+  job_searches_per_day: { starter: 1, pro: 20, premium: 999, enterprise: 999 },
+  resume_projects: { starter: 3, pro: 999, premium: 999, enterprise: 999 },
+  network_contacts: { starter: 10, pro: 100, premium: 999, enterprise: 999 },
+} as const;
+
 export type AiFeature = keyof typeof AI_PLAN_LIMITS;

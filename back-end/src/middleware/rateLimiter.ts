@@ -30,6 +30,8 @@ export interface RateLimitOptions {
   windowMs?: number;
   message?: string;
   localCheckBypass?: boolean;
+  /** Give the request back when it fails, so an empty or unreadable upload does not use the allowance. */
+  refundFailed?: boolean;
   /** Limit verified users by account; anonymous requests pass through. */
   perUser?: boolean;
 }
@@ -49,6 +51,9 @@ export function rateLimiter(options: RateLimitOptions = {}) {
     }
 
     const key = options.perUser ? userId! : getClientIp(req);
+    const refundIfFailed = (used: RateRecord) => {
+      if (options.refundFailed) res.on('finish', () => { if (res.statusCode >= 400) used.count -= 1; });
+    };
     const now = Date.now();
     const record = store.get(key);
 
@@ -62,7 +67,9 @@ export function rateLimiter(options: RateLimitOptions = {}) {
         }
       }
       // Start a fresh window.
-      store.set(key, { count: 1, firstSeen: now });
+      const started = { count: 1, firstSeen: now };
+      store.set(key, started);
+      refundIfFailed(started);
       return next();
     }
 
@@ -76,7 +83,7 @@ export function rateLimiter(options: RateLimitOptions = {}) {
     }
 
     record.count += 1;
-    store.set(key, record);
+    refundIfFailed(record);
     return next();
   };
 }

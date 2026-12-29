@@ -1,9 +1,12 @@
 import { searchRemoteJobs } from '../utils/remoteJobs';
 import { Request, Response } from 'express';
+import { AccessRequest, jobSearches } from '../middleware/aiAccess';
+import { bypassLocalCheckLimits } from '../middleware/localCheckLimits';
 import { searchJobs, buildQueryFromCV } from '../utils/jobSearch';
 import { readPublicJobPage, extractStructuredJob } from '../utils/publicJobPage';
 
-export async function searchJobsHandler(req: Request, res: Response) {
+/** Signed-in searches count toward the plan's daily limit. Guests have only the route's rate limit. */
+export const createSearchJobsHandler = (quota = jobSearches) => async (req: AccessRequest, res: Response) => {
   try {
     const { query, location, page, numPages, cvData, country } = req.body;
 
@@ -21,9 +24,18 @@ export async function searchJobsHandler(req: Request, res: Response) {
 
     if (location) searchQuery = `${searchQuery} ${location}`;
 
-    const result = await searchJobs(searchQuery, page || 1, numPages || 1, country || 'us');
+    const userId = req.userId && !bypassLocalCheckLimits(req) ? req.userId : undefined;
+    const usage = userId ? await quota.reserve(userId) : undefined;
+    if (usage && !usage.allowed) {
+      return res.status(429).json({ message: `You have used your ${usage.limit} job ${usage.limit === 1 ? 'search' : 'searches'} for today. Try again tomorrow, or see Pricing for a higher limit.`, code: 'JOB_SEARCH_LIMIT' });
+    }
+
+    const giveBack = async () => { if (userId) await quota.release(userId); };
+    const result = await searchJobs(searchQuery, page || 1, numPages || 1, country || 'us')
+      .catch(async error => { await giveBack(); throw error; });
 
     if (result.status === 'ERROR') {
+      await giveBack();
       return res.status(503).json({ message: 'Our job listing provider is unavailable. Please try again shortly.', code: 'JOB_PROVIDER_UNAVAILABLE' });
     }
 
@@ -44,12 +56,13 @@ export async function searchJobsHandler(req: Request, res: Response) {
       job_required_skills: job.job_required_skills,
     }));
 
-    res.json({ status: 'OK', data: sanitized, source: 'Adzuna', fetched_at: new Date().toISOString(), country: country || 'us' });
+    res.json({ status: 'OK', data: sanitized, source: 'Adzuna', fetched_at: new Date().toISOString(), country: country || 'us', ...(usage && { searches_used: usage.used }) });
   } catch (error) {
     console.error('Error in job search:', error);
     res.status(503).json({ message: 'Job search is temporarily unavailable. Please try again later or contact support if this continues.', code: 'JOB_SEARCH_UNAVAILABLE' });
   }
-}
+};
+export const searchJobsHandler = createSearchJobsHandler();
 
 export async function extractFromUrlHandler(req: Request, res: Response) {
   if (typeof req.body?.url !== 'string') return res.status(400).json({message:'Add a public HTTPS job link.'});

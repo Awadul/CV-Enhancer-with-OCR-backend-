@@ -257,6 +257,8 @@
     "user_usage | Users can view own usage | PERMISSIVE SELECT {public} | (auth.uid() = user_id) | -"
   ],
   "triggers": [
+    "network_contacts enforce_network_contact_limit enforce_plan_item_limit",
+    "saved_cvs enforce_saved_cv_limit enforce_plan_item_limit",
     "saved_cvs update_saved_cvs_updated_at update_updated_at_column",
     "user_profiles update_user_profiles_updated_at update_updated_at_column",
     "user_subscriptions set_updated_at update_updated_at",
@@ -415,11 +417,16 @@
     "user_usage authenticated SELECT: atsscanspermonth,bios_per_month,coverletterspermonth,id,interviewspermonth,jobsearchesperday,last_reset,monthly_period_start,networkcontacts,resumeprojects,updated_at,user_id"
   ],
   "function_code": {
+    "active_plan(uuid)": "36a37e7c4c47f771b25c502d89fd401b definer",
     "reset_daily_usage()": "f20fa638afcc818ac5b7355e68f218f3 definer",
     "update_updated_at()": "976aa1a9d8a76703090d1a9459f8e6c2",
     "reserve_ats_usage(uuid)": "2bfac11ac30b532395e6d6fab06be1bf definer",
     "account_deletion_ready()": "be047298f2d29e7680d93c9e894c179a definer",
+    "release_job_search(uuid)": "8260db3c9069d5c7ddb468e45b17e90a definer",
+    "reserve_job_search(uuid)": "6fb523a0c6380d6c19848ed0ff7d97c8 definer",
+    "enforce_plan_item_limit()": "5b91cd6046bc49707a9da6a5e99ba5d4 definer",
     "increment_usage(uuid,text)": "f044ba721425796943fbd6b5ae747b63 definer",
+    "plan_item_limit(text,text)": "c7bd3c25e471bc6a8f0a2f117302f4ae",
     "update_updated_at_column()": "a3a8dcc15e232b73d3f5c4abfa43f3d8",
     "ai_feature_limit(text,text)": "03e013ae8322c0f390e424828fae02ca",
     "reserve_ai_feature_usage(uuid,text)": "ece87cbda6cded4d82a4ec0f0de97ef8 definer",
@@ -428,12 +435,17 @@
   },
   "function_access": [
     "account_deletion_ready() anon=false authenticated=false",
+    "active_plan(uuid) anon=false authenticated=false",
     "add_review_comment(text,text,text,text,uuid) anon=false authenticated=false",
     "ai_feature_limit(text,text) anon=false authenticated=false",
     "check_tailoring_allowance(uuid,text,boolean) anon=false authenticated=false",
+    "enforce_plan_item_limit() anon=false authenticated=false",
     "increment_usage(uuid,text) anon=false authenticated=true",
+    "plan_item_limit(text,text) anon=false authenticated=false",
+    "release_job_search(uuid) anon=false authenticated=false",
     "reserve_ai_feature_usage(uuid,text) anon=false authenticated=false",
     "reserve_ats_usage(uuid) anon=false authenticated=false",
+    "reserve_job_search(uuid) anon=false authenticated=false",
     "reset_daily_usage() anon=false authenticated=false",
     "update_updated_at() anon=true authenticated=true",
     "update_updated_at_column() anon=true authenticated=true"
