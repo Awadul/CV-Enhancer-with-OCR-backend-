@@ -7,7 +7,7 @@ This file serves as a persistent memory record of key architectural decisions, r
 - Consequently, running Puppeteer's default installer places Chrome in the global cache, which disappears at runtime, leading to:
   `Error: Could not find Chrome (ver. 150.x.x.x) ...`
 ### The Solution
-- **Local Cache Config**: We created [\.puppeteerrc.cjs](file:///d:/CV%20Customizer%20App/CV-Enhancer-with-OCR-backend-/back-end/.puppeteerrc.cjs) to force Puppeteer to store its downloaded browser binaries inside the project directory:
+- **Local Cache Config**: We created [.puppeteerrc.cjs](.puppeteerrc.cjs) to force Puppeteer to store its downloaded browser binaries inside the project directory:
   ```javascript
   const { join } = require('path');
   module.exports = {
@@ -24,7 +24,7 @@ This file serves as a persistent memory record of key architectural decisions, r
 - When the frontend calls `/pdf/generate`, it sends the complete cloned HTML of the CV preview along with all compiled CSS rules (including Tailwind utility rules and font styling).
 - By default, Express restricts JSON parsing payloads to `100kb`. Large styled CV HTML strings are usually **1MB to 3MB**, which triggered `PayloadTooLargeError: request entity too large`.
 ### The Solution
-- We configured both `express.json` and `express.urlencoded` parsers in [app.ts](file:///d:/CV%20Customizer%20App/CV-Enhancer-with-OCR-backend-/back-end/src/app.ts) to support a safe maximum limit of **5MB**:
+- We configured both `express.json` and `express.urlencoded` parsers in [app.ts](src/app.ts) to support a safe maximum limit of **5MB**:
   ```typescript
   app.use(express.json({ limit: '5mb' }));
   app.use(express.urlencoded({ limit: '5mb', extended: true }));
@@ -33,25 +33,17 @@ This file serves as a persistent memory record of key architectural decisions, r
 ---
 ## 3. Server-Side Auto-Pagination Evaluation
 ### The Design
-- Headless Chrome on the server executes the exact same auto-pagination script inside `page.evaluate()` as the client does in [CVPreview.tsx](file:///d:/CV%20Customizer%20App/CV-Enhancer-with-OCR-frontend/front-end/src/components/CVPreview.tsx).
+- Headless Chrome on the server executes the exact same auto-pagination script inside `page.evaluate()` as the client does in `CVPreview.tsx` (frontend repository).
 - **Reason**: Client display DPI, operating system fonts, and browser zoom factors skew client-side `getBoundingClientRect()` measurements. Recalculating pagination server-side under a controlled 96 DPI viewport (`794px` x `1123px` A4) guarantees 100% vector accuracy in generated PDFs.
-- **Constraint**: When making updates to the frontend pagination loop in `CVPreview.tsx`, the same logic MUST be applied to the Puppeteer evaluation block in [pdfController.ts](file:///d:/CV%20Customizer%20App/CV-Enhancer-with-OCR-backend-/back-end/src/controllers/pdfController.ts).
+- **Constraint**: When making updates to the frontend pagination loop in `CVPreview.tsx`, the same logic MUST be applied to the Puppeteer evaluation block in [pdfController.ts](src/controllers/pdfController.ts).
 
 ---
 
-## 4. Supabase Database Schema & CLI Migrations
+## 4. Database Schema & Migrations
 
-### Architecture
-- **Stateless Backend**: The Node server is 100% stateless and does not handle database CRUD or authentication routing. All database writes/reads are conducted direct-to-BaaS from the client.
-- **Authentication**: Secured via Supabase Auth and Row-Level Security (RLS) policies at the PostgreSQL layer.
-
-### Directory structure & Migrations
-- All database configuration files are managed in the `supabase` root directory of the workspace.
-- **Single Source of Truth**: The full, complete database schema is kept in [supabase/schema.sql](file:///d:/CV%20Customizer%20App/supabase/schema.sql). Any updates to tables, triggers, or policies must be applied here first.
-- **Timestamped Migrations**: History is tracked in the `supabase/migrations/` subfolder using timestamp-stamped SQL files:
-  - [20260625201000_create_user_profiles.sql](file:///d:/CV%20Customizer%20App/supabase/migrations/20260625201000_create_user_profiles.sql): Initial profile table setup.
-  - [20260625204500_create_saved_cvs.sql](file:///d:/CV%20Customizer%20App/supabase/migrations/20260625204500_create_saved_cvs.sql): Table setup for saving multiple CV projects.
-- **Rule**: Do not create or retain redundant files (like `supabase_schema.sql` at the project root). Keep the database definitions isolated strictly to the `supabase` folder.
+- **Single Source of Truth**: [migrations/README.md](migrations/README.md) lists every SQL file in order. `npm run test:migrations` builds the whole database from empty and compares it with a saved snapshot of its structure and access rules.
+- **Rule**: A schema change is a new migration file, added to that list, followed by a refreshed snapshot. Never edit a migration that has already run in production.
+- **Access**: Row-Level Security protects every table the browser can reach. The backend also reads and writes the database with the service-role key for plan quotas, sharing, billing and account management.
 
 ---
 
@@ -63,7 +55,7 @@ This file serves as a persistent memory record of key architectural decisions, r
 - **Constraint**: The response from OpenAI MUST conform exactly to the strict `CVData` JSON schema expected by the frontend. We enforce this using system instructions dictating a strict JSON response format (`response_format: { type: 'json_object' }`).
 - **AI Schema Hallucinations**: Even with strict formatting, OpenAI occasionally hallucinates arrays (e.g., `skills`, `experience`, `education`) as flat strings or dictionaries. The backend currently passes the raw JSON directly to the frontend.
   - *Frontend Fix*: The frontend (`useCVData.ts`) strictly sanitizes all incoming arrays before they enter the application state. If future backend development involves database writing or server-side schema validation, we must enforce `Array.isArray()` checks at the backend layer as well to prevent corrupted data from reaching Supabase.
-- **File**: Implemented in [fileController.ts](file:///d:/CV%20Customizer%20App/CV-Enhancer-with-OCR-backend-/back-end/src/controllers/fileController.ts) alongside the existing PDF OCR extraction logic.
+- **File**: Implemented in [fileController.ts](src/controllers/fileController.ts) alongside the existing PDF OCR extraction logic.
 
 ---
 

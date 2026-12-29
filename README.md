@@ -107,7 +107,7 @@ npm run build
 npm start
 ```
 
-The build compiles TypeScript and installs Chrome inside the project directory so it survives into the runtime image. Apply database migrations before deploying code that depends on them.
+The build compiles TypeScript and installs Chrome inside the project directory so it survives into the runtime image. `dist/` is not in the repository; `npm install` also compiles it, so a deploy that only installs still works. Apply database migrations before deploying code that depends on them.
 
 ## Known limitations
 

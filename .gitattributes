@@ -1,0 +1,2 @@
+# The release bundle test compares SQL byte for byte, so keep the same line endings on every system.
+*.sql text eol=lf
