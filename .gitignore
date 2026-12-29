@@ -4,3 +4,5 @@ back-end/.env
 back-end/uploads
 back-end/database.sqlite
 back-end/.cache
+*.log
+*.swp

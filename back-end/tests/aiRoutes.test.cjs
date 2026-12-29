@@ -106,6 +106,6 @@ test('bullet provider failure is reported, not returned as an empty success', as
 test('polish suggestions with unsupported metrics are removed', () => {
   const cv = { summary: 'Engineer', experience: [{ description: ['Worked on search'] }] };
   const entry = improved => ({ section: 'experience', field: 'description', itemIndex: 0, current: 'Worked on search', improved, reason: 'Clearer' });
-  const kept = supportedPolishSuggestions({ suggestions: [entry('Improved search'), entry('Improved search relevance by 23%'), { ...entry('Improved search 99%'), current: 'Search 99%' }, null] }, cv);
-  assert.deepEqual(kept.map(item => item.improved), ['Improved search']);
+  const kept = supportedPolishSuggestions({ suggestions: [entry('Worked on search features'), entry('Improved search'), entry('Worked on search, raising relevance by 23%'), { ...entry('Worked on search 99%'), current: 'Worked on search 99%' }, null] }, cv);
+  assert.deepEqual(kept.map(item => item.improved), ['Worked on search features']);
 });

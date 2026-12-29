@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { sendToOpenAIForBullets } from '../utils/openaiClient';
-import { unsupportedTailoringClaim } from '../utils/tailoringClaims';
+import { unsupportedEdit } from '../utils/supportedCvEdits';
 
 export function createBulletController(generate = sendToOpenAIForBullets) {
   return async (req: Request, res: Response) => {
@@ -18,7 +18,7 @@ export function createBulletController(generate = sendToOpenAIForBullets) {
       const suggestions = (Array.isArray(result?.bullets) ? result.bullets : [])
         .filter((value: unknown): value is string => typeof value === 'string' && !!value.trim() && value.length <= 600)
         .map((value: string) => value.trim())
-        .filter((value: string) => !bullets.includes(value) && !unsupportedTailoringClaim(evidence, value, ''));
+        .filter((value: string) => !bullets.includes(value) && !unsupportedEdit(evidence, value, ''));
       return res.json({ bullets: [...new Set(suggestions)].slice(0, 5) });
     } catch (error) {
       console.error('Bullet generation failed:', error);

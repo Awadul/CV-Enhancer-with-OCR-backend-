@@ -13,7 +13,7 @@ const getSalaryInsights = async (req, res) => {
     }
     catch (error) {
         console.error('Error getting salary insights:', error);
-        res.status(500).json({ message: 'Internal server error', error: error.message });
+        res.status(500).json({ message: 'Something went wrong on our side. Please try again.' });
     }
 };
 exports.getSalaryInsights = getSalaryInsights;
@@ -31,7 +31,7 @@ const compareSalaries = async (req, res) => {
     }
     catch (error) {
         console.error('Error comparing salaries:', error);
-        res.status(500).json({ message: 'Internal server error', error: error.message });
+        res.status(500).json({ message: 'Something went wrong on our side. Please try again.' });
     }
 };
 exports.compareSalaries = compareSalaries;

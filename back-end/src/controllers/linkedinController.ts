@@ -32,6 +32,6 @@ export const analyzeLinkedInProfile = async (req: Request, res: Response) => {
     res.json(result);
   } catch (error) {
     console.error('Error analyzing LinkedIn profile:', error);
-    res.status(500).json({ message: 'Internal server error', error: (error as Error).message });
+    res.status(500).json({ message: 'Something went wrong on our side. Please try again.' });
   }
 };

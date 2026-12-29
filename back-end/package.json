@@ -9,6 +9,8 @@
     "test:local-check-limits": "tsc && node tests/localCheckLimits.test.cjs",
     "test:ai-access": "tsc && node tests/aiAccess.test.cjs && node tests/aiRoutes.test.cjs",
     "test:ats": "tsc && node tests/atsChecker.test.cjs && node tests/supportedCvEdits.test.cjs",
+    "eval:guard": "tsc && node evaluation/claimGuard.cjs",
+    "eval:live": "tsc && node evaluation/liveTailoring.cjs",
     "test:migrations": "node tests/migrations.test.mjs",
     "typecheck": "tsc --noEmit",
     "test:billing": "tsc && node tests/billingPolicy.test.cjs",

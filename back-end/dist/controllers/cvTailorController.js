@@ -1,7 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.tailorCV = void 0;
-const tailoringClaims_1 = require("../utils/tailoringClaims");
+const supportedCvEdits_1 = require("../utils/supportedCvEdits");
 const openaiClient_1 = require("../utils/openaiClient");
 const tailorCV = async (req, res) => {
     try {
@@ -21,8 +21,8 @@ const tailorCV = async (req, res) => {
         const suggestions = result.suggestions.slice(0, 12).filter((entry) => entry &&
             ['experience', 'projects', 'skills'].includes(entry.section) &&
             Number.isInteger(entry.itemIndex) && entry.itemIndex >= 0 && entry.itemIndex < 200 &&
-            ['field', 'current', 'improved', 'reason', 'itemLabel'].every(key => typeof entry[key] === 'string' && entry[key].length <= 6000) && !(0, tailoringClaims_1.unsupportedTailoringClaim)(entry.current, entry.improved, jobDescription));
-        const summary = (0, tailoringClaims_1.unsupportedTailoringClaim)(JSON.stringify(cvData), result.summary, jobDescription) ? (typeof cvData.summary === 'string' ? cvData.summary : '') : result.summary.slice(0, 6000);
+            ['field', 'current', 'improved', 'reason', 'itemLabel'].every(key => typeof entry[key] === 'string' && entry[key].length <= 6000) && !(0, supportedCvEdits_1.unsupportedEdit)(entry.current, entry.improved, jobDescription));
+        const summary = (0, supportedCvEdits_1.unsupportedEdit)(JSON.stringify(cvData), result.summary, jobDescription) ? (typeof cvData.summary === 'string' ? cvData.summary : '') : result.summary.slice(0, 6000);
         res.json({ summary, suggestions, allowance: res.locals.tailoringAllowance });
     }
     catch (error) {

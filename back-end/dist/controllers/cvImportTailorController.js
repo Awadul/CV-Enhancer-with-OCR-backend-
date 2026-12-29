@@ -6,7 +6,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.importAndTailorCV = void 0;
 exports.createImportTailorController = createImportTailorController;
 const openai_1 = __importDefault(require("openai"));
-const tailoringClaims_1 = require("../utils/tailoringClaims");
+const supportedCvEdits_1 = require("../utils/supportedCvEdits");
 const cvImport_1 = require("../utils/cvImport");
 async function generateImportSuggestions(text, jobTitle, jobDescription, signal) {
     const ai = new openai_1.default({ apiKey: process.env.OPENAI_API_KEY, timeout: 60000, maxRetries: 0 });
@@ -36,8 +36,8 @@ function createImportTailorController(extract = cvImport_1.extractImportText, ge
             const result = await generate(text, req.body.jobTitle, req.body.jobDescription, abort.signal);
             progress(75, 'Checking extracted details');
             const cvData = (0, cvImport_1.normalizeImportedCV)(result.cvData);
-            const suggestions = req.path === '/cv/import' ? [] : (Array.isArray(result.suggestions) ? result.suggestions : []).slice(0, 8).filter((v) => v && ['experience', 'projects'].includes(v.section) && ['description', 'summary'].includes(v.field) && Number.isInteger(v.itemIndex) && v.itemIndex >= 0 && ['itemLabel', 'current', 'improved', 'reason'].every(key => typeof v[key] === 'string' && v[key].length <= 6000) && !(0, tailoringClaims_1.unsupportedTailoringClaim)(v.current, v.improved, req.body.jobDescription || ''));
-            const body = { cvData, summary: req.path === '/cv/import' ? '' : typeof result.summary === 'string' && !(0, tailoringClaims_1.unsupportedTailoringClaim)(JSON.stringify(cvData), result.summary, req.body.jobDescription || '') ? result.summary.slice(0, 6000) : '', suggestions, allowance: res.locals.tailoringAllowance };
+            const suggestions = req.path === '/cv/import' ? [] : (Array.isArray(result.suggestions) ? result.suggestions : []).slice(0, 8).filter((v) => v && ['experience', 'projects'].includes(v.section) && ['description', 'summary'].includes(v.field) && Number.isInteger(v.itemIndex) && v.itemIndex >= 0 && ['itemLabel', 'current', 'improved', 'reason'].every(key => typeof v[key] === 'string' && v[key].length <= 6000) && !(0, supportedCvEdits_1.unsupportedEdit)(v.current, v.improved, req.body.jobDescription || ''));
+            const body = { cvData, summary: req.path === '/cv/import' ? '' : typeof result.summary === 'string' && !(0, supportedCvEdits_1.unsupportedEdit)(JSON.stringify(cvData), result.summary, req.body.jobDescription || '') ? result.summary.slice(0, 6000) : '', suggestions, allowance: res.locals.tailoringAllowance };
             if (!res.destroyed) {
                 if (streaming) {
                     event({ type: 'result', body });
