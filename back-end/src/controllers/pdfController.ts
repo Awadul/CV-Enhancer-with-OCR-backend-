@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
-import puppeteer, { Browser } from 'puppeteer';
+import type { Browser } from 'puppeteer';
+import { launchPdfBrowser } from '../utils/pdfBrowser';
 
 let pdfGenerationInProgress = false;
 
@@ -24,16 +25,7 @@ export const generatePDFController = async (req: Request, res: Response) => {
     ownsGenerationSlot = true;
 
     // Launch headless browser
-    browser = await puppeteer.launch({
-      headless: true,
-      ...(process.env.PUPPETEER_EXECUTABLE_PATH ? { executablePath: process.env.PUPPETEER_EXECUTABLE_PATH } : {}),
-      args: [
-        '--no-sandbox',
-        '--disable-setuid-sandbox',
-        '--disable-dev-shm-usage',
-        '--disable-gpu',
-      ]
-    });
+    browser = await launchPdfBrowser();
 
     const page = await browser.newPage();
     // PDF input is untrusted HTML: never run its scripts or fetch arbitrary URLs.

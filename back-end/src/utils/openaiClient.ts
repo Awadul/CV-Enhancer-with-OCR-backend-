@@ -1,4 +1,5 @@
 import { createAIClient, modelOptions } from './aiClient';
+import { statedIn } from './supportedCvEdits';
 import { TAILOR_PROMPT } from './tailorPrompt';
 
 export const sendToOpenAI = async (content: string) => {
@@ -9,20 +10,10 @@ export const sendToOpenAI = async (content: string) => {
   const personalInfoPromise = openai.chat.completions.create({
     ...modelOptions(),
     messages: [
-      { role: 'system', content: `You are pdf parser. Extract all information from pdf. For the "summary" field, if the CV contains a professional summary, extract it. If it does NOT contain a summary, you MUST generate a professional summary in the FIRST PERSON based on their experience and skills.
+      { role: 'system', content: `You are pdf parser. Extract all information from pdf. Copy what it says; never write new text.
 
-Summary Requirements:
-- Write as if the candidate is introducing themselves.
-- Use "I" naturally and professionally.
-- Do NOT use the candidate's name anywhere in the summary.
-- Avoid phrases such as "This candidate", "He is", or other third-person references.
-- Focus on technical expertise, project impact, problem-solving ability, and career interests.
-- Make the writing sound authentic and human rather than AI-generated.
-- Avoid generic buzzwords and exaggerated claims.
-- Keep the tone confident, concise, and professional.
-
-For the "title" field, extract the candidate's professional title from the CV. If it is NOT explicitly mentioned, you MUST generate a concise professional title (e.g., "Software Engineer", "Data Scientist") that best represents their experience to showcase the position the candidate is applying for.
-
+Copy the "summary" only if the CV has one. If it does not, leave "summary" empty.
+For "title", copy the candidate's professional title. If there is none, use their most recent job title. Otherwise leave it empty.
 For all other fields, if they are not mentioned, don't fill them in. Find only personal links in pdf. Output only JSON, no explanation.
 
         JSON Format 
@@ -133,7 +124,7 @@ For all other fields, if they are not mentioned, don't fill them in. Find only p
           {
             "category": "category_name (e.g. Programming Languages, Frameworks, Tools)",
             "skills": ["skill1", "skill2"],
-            "level": "Expert"
+            "level": "only if the CV states one, otherwise an empty string"
           }
         ]`},
       { role: 'user', content: `Here is the content of the pdf:\n${content}` },
@@ -204,6 +195,15 @@ For all other fields, if they are not mentioned, don't fill them in. Find only p
 
   const endTime = Date.now();
   console.log(`sendToOpenAI execution time: ${endTime - startTime} ms`);
+
+  // The import is a copy of the CV, so wording the CV does not contain is left out.
+  for (const field of ['summary', 'title']) {
+    if (result_personal_info[field] && !statedIn(content, String(result_personal_info[field]))) result_personal_info[field] = '';
+  }
+  const source = content.toLowerCase();
+  for (const group of Array.isArray(result_skills.skills) ? result_skills.skills : []) {
+    if (group?.level && !source.includes(String(group.level).toLowerCase())) delete group.level;
+  }
 
   return {
     ...result_personal_info,

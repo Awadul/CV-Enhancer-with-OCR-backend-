@@ -7,6 +7,7 @@ import stripeRoutes from './routes/stripeRoutes';
 import trustRoutes from './routes/trustRoutes';
 import healthRoutes from './routes/healthRoutes';
 import { deleteAllFilesInUploads, scheduleDailyUploadsCleanup } from './utils/fileCleanup';
+import { warmUpPdfBrowser } from './utils/pdfBrowser';
 
 const app = express();
 const PORT = parseInt(process.env.PORT || '7000', 10);
@@ -55,6 +56,8 @@ const startServer = async () => {
 
     app.listen(PORT, '0.0.0.0', () => {
       console.log(`🚀 Server running on port ${PORT}`);
+      // A small host needs its memory for requests, so only local servers start the browser early.
+      if (!process.env.RENDER && process.env.NODE_ENV !== 'production') void warmUpPdfBrowser();
     });
   } catch (error) {
     console.error('Failed to start server:', error);
