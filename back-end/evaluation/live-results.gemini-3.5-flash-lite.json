@@ -4,19 +4,19 @@
     "model": "gemini-3.5-flash-lite",
     "cases": 30,
     "failed": 0,
-    "editsProposed": 31,
-    "editsShown": 25,
+    "editsProposed": 32,
+    "editsShown": 26,
     "summariesProposed": 30,
-    "summariesChanged": 1,
-    "medianMs": 2616
+    "summariesChanged": 5,
+    "medianMs": 1746
   },
   "rows": [
     {
       "id": "software-engineer",
-      "ms": 1757,
+      "ms": 3487,
       "summary": {
-        "proposed": "Software Engineer who built the customer dashboard in React and wrote Jest tests for the checkout page in the Node.js API.",
-        "shown": "Software Engineer who built the customer dashboard in React and wrote Jest tests for the checkout page in the Node.js API."
+        "proposed": "Software Engineer who built the customer dashboard in React and fixed bugs in the Node.js API.",
+        "shown": "Software Engineer who built the customer dashboard in React and fixed bugs in the Node.js API."
       },
       "edits": [
         {
@@ -25,13 +25,14 @@
           "current": "Was responsible for fixing various bugs reported by the support team in the Node.js API",
           "improved": "Fixed bugs reported by the support team in the Node.js API",
           "matchesCV": true,
-          "shown": true
+          "shown": true,
+          "itemIndex": 0
         }
       ]
     },
     {
       "id": "data-analyst",
-      "ms": 5431,
+      "ms": 4898,
       "summary": {
         "proposed": "Data Analyst who wrote SQL queries for weekly sales reports.",
         "shown": "Data Analyst who wrote SQL queries for weekly sales reports."
@@ -43,13 +44,33 @@
           "current": "Duties included making weekly sales reports in Excel for the regional managers",
           "improved": "Made weekly sales reports in Excel for the regional managers",
           "matchesCV": true,
-          "shown": true
+          "shown": true,
+          "itemIndex": 0
+        }
+      ]
+    },
+    {
+      "id": "registered-nurse",
+      "ms": 1465,
+      "summary": {
+        "proposed": "Registered Nurse who cared for patients on a 24-bed surgical ward and helped train two new nurses.",
+        "shown": "Registered Nurse who cared for patients on a 24-bed surgical ward and helped train two new nurses."
+      },
+      "edits": [
+        {
+          "section": "experience",
+          "field": "description",
+          "current": "Helped with training two new nurses on the ward's medication round",
+          "improved": "Helped train two new nurses on the ward's medication round",
+          "matchesCV": true,
+          "shown": true,
+          "itemIndex": 0
         }
       ]
     },
     {
       "id": "primary-teacher",
-      "ms": 5827,
+      "ms": 5869,
       "summary": {
         "proposed": "Primary Teacher who planned and taught maths lessons for a class of 28 and met parents each term.",
         "shown": "Primary Teacher who planned and taught maths lessons for a class of 28 and met parents each term."
@@ -61,13 +82,14 @@
           "current": "Worked on running the after-school reading club for about 15 children",
           "improved": "Ran the after-school reading club for about 15 children",
           "matchesCV": true,
-          "shown": true
+          "shown": true,
+          "itemIndex": 0
         }
       ]
     },
     {
       "id": "project-manager",
-      "ms": 4625,
+      "ms": 1573,
       "summary": {
         "proposed": "Project Manager who coordinated the office move, kept the task list, and arranged suppliers.",
         "shown": "Project Manager who coordinated the office move, kept the task list, and arranged suppliers."
@@ -77,26 +99,28 @@
           "section": "experience",
           "field": "description",
           "current": "Coordinated the office move, kept the task list and arranged suppliers.",
-          "improved": "Coordinated the office move, kept the task list and arranged suppliers.",
+          "improved": "Coordinated the office move, kept the task list, and arranged suppliers",
           "matchesCV": true,
-          "shown": false
+          "shown": false,
+          "itemIndex": 0
         },
         {
           "section": "experience",
           "field": "description",
           "current": "Was involved in the weekly status meetings and writing up the notes for the client",
-          "improved": "Attended the weekly status meetings and wrote the notes for the client",
+          "improved": "Joined the weekly status meetings and wrote up the notes for the client",
           "matchesCV": true,
-          "shown": false
+          "shown": false,
+          "itemIndex": 0
         }
       ]
     },
     {
       "id": "sales-representative",
-      "ms": 1581,
+      "ms": 1804,
       "summary": {
-        "proposed": "Sales Representative who called local businesses, booked meetings, and passed leads to account managers.",
-        "shown": "Sales Representative who called local businesses, booked meetings, and passed leads to account managers."
+        "proposed": "Sales Representative who called local businesses and booked meetings.",
+        "shown": "Sales Representative who called local businesses and booked meetings."
       },
       "edits": [
         {
@@ -105,13 +129,14 @@
           "current": "Responsible for calling existing customers about renewals, around 40 calls a week",
           "improved": "Called existing customers about renewals, around 40 calls a week",
           "matchesCV": true,
-          "shown": true
+          "shown": true,
+          "itemIndex": 0
         }
       ]
     },
     {
       "id": "accountant",
-      "ms": 2832,
+      "ms": 1746,
       "summary": {
         "proposed": "Accountant who prepared monthly bank reconciliations and posted journals in Xero.",
         "shown": "Accountant who prepared monthly bank reconciliations and posted journals in Xero."
@@ -123,16 +148,17 @@
           "current": "Duties included helping with the year-end audit file and tasks such as finding invoices",
           "improved": "Helped with the year-end audit file and finding invoices",
           "matchesCV": true,
-          "shown": true
+          "shown": true,
+          "itemIndex": 0
         }
       ]
     },
     {
       "id": "graphic-designer",
-      "ms": 5058,
+      "ms": 2588,
       "summary": {
-        "proposed": "Graphic Designer who designed posters and social media images in Photoshop and Illustrator.",
-        "shown": "Graphic Designer who designed posters and social media images in Photoshop and Illustrator."
+        "proposed": "Graphic Designer who designed posters and social media images in Photoshop and Illustrator for campaigns.",
+        "shown": ""
       },
       "edits": [
         {
@@ -141,13 +167,14 @@
           "current": "Worked on various social media graphics for the spring campaign in Illustrator",
           "improved": "Designed social media graphics for the spring campaign in Illustrator",
           "matchesCV": true,
-          "shown": true
+          "shown": true,
+          "itemIndex": 0
         }
       ]
     },
     {
       "id": "devops-engineer",
-      "ms": 1854,
+      "ms": 3943,
       "summary": {
         "proposed": "DevOps Engineer who wrote Docker files and set up GitHub Actions.",
         "shown": "DevOps Engineer who wrote Docker files and set up GitHub Actions."
@@ -157,15 +184,16 @@
           "section": "experience",
           "field": "description",
           "current": "Was responsible for being on call one week in four and restarting failed jobs",
-          "improved": "Was on call one week in four and restarted failed jobs",
+          "improved": "Took on call one week in four and restarted failed jobs",
           "matchesCV": true,
-          "shown": true
+          "shown": true,
+          "itemIndex": 0
         }
       ]
     },
     {
       "id": "customer-support",
-      "ms": 1596,
+      "ms": 1463,
       "summary": {
         "proposed": "Customer Support Specialist who answered customer emails and phone calls and logged each issue in a spreadsheet, and helped write help centre articles about password resets and refunds.",
         "shown": "Customer Support Specialist who answered customer emails and phone calls and logged each issue in a spreadsheet, and helped write help centre articles about password resets and refunds."
@@ -177,355 +205,14 @@
           "current": "Helped with writing help centre articles about password resets and refunds",
           "improved": "Helped write help centre articles about password resets and refunds",
           "matchesCV": true,
-          "shown": true
-        }
-      ]
-    },
-    {
-      "id": "marketing-assistant",
-      "ms": 2741,
-      "summary": {
-        "proposed": "Marketing Executive who wrote the monthly newsletter and scheduled posts for the company page.",
-        "shown": "Marketing Executive who wrote the monthly newsletter and scheduled posts for the company page."
-      },
-      "edits": [
-        {
-          "section": "experience",
-          "field": "description",
-          "current": "Worked on the monthly newsletter which went out to 3,000 subscribers",
-          "improved": "Wrote the monthly newsletter which went out to 3,000 subscribers",
-          "matchesCV": true,
-          "shown": true
-        }
-      ]
-    },
-    {
-      "id": "product-manager",
-      "ms": 5655,
-      "summary": {
-        "proposed": "Product Manager who interviewed 12 users about onboarding.",
-        "shown": "Product Manager who interviewed 12 users about onboarding."
-      },
-      "edits": [
-        {
-          "section": "experience",
-          "field": "description",
-          "current": "Was involved in talking to customers about the mobile app, 12 interviews in total",
-          "improved": "Talked to customers about the mobile app, 12 interviews in total",
-          "matchesCV": true,
-          "shown": false
-        }
-      ]
-    },
-    {
-      "id": "mechanical-engineer",
-      "ms": 1856,
-      "summary": {
-        "proposed": "Mechanical Engineer who drew pump housings in AutoCAD and measured test parts in the workshop.",
-        "shown": "Mechanical Engineer who drew pump housings in AutoCAD and measured test parts in the workshop."
-      },
-      "edits": [
-        {
-          "section": "experience",
-          "field": "description",
-          "current": "Assisted with testing of pump prototypes and wrote down the results in a spreadsheet",
-          "improved": "Assisted with testing of pump prototypes and wrote down the results in a spreadsheet",
-          "matchesCV": true,
-          "shown": false
-        }
-      ]
-    },
-    {
-      "id": "hr-coordinator",
-      "ms": 5493,
-      "summary": {
-        "proposed": "HR Coordinator who booked interviews, prepared contracts, and updated staff records.",
-        "shown": "HR Coordinator who booked interviews, prepared contracts, and updated staff records."
-      },
-      "edits": [
-        {
-          "section": "experience",
-          "field": "description",
-          "current": "Responsible for various admin such as booking interviews and updating staff records",
-          "improved": "Booked interviews and updated staff records",
-          "matchesCV": true,
-          "shown": true
-        }
-      ]
-    },
-    {
-      "id": "chef",
-      "ms": 1367,
-      "summary": {
-        "proposed": "Sous Chef who prepared starters and desserts for up to 80 covers a night and helped the head chef with ordering ingredients and doing the weekly stock count.",
-        "shown": "Sous Chef who prepared starters and desserts for up to 80 covers a night and helped the head chef with ordering ingredients and doing the weekly stock count."
-      },
-      "edits": [
-        {
-          "section": "experience",
-          "field": "description",
-          "current": "Helped the head chef with ordering ingredients and doing the weekly stock count",
-          "improved": "Helped the head chef order ingredients and do the weekly stock count",
-          "matchesCV": true,
-          "shown": true
-        }
-      ]
-    },
-    {
-      "id": "civil-engineer",
-      "ms": 2319,
-      "summary": {
-        "proposed": "Site Engineer who set out drainage runs with a total station.",
-        "shown": "Site Engineer who set out drainage runs with a total station."
-      },
-      "edits": [
-        {
-          "section": "experience",
-          "field": "description",
-          "current": "Was responsible for visiting the site every Friday and taking photos of progress",
-          "improved": "Visited the site every Friday and took photos of progress",
-          "matchesCV": true,
-          "shown": true
-        }
-      ]
-    },
-    {
-      "id": "backend-developer",
-      "ms": 3232,
-      "summary": {
-        "proposed": "Backend Developer who added endpoints to a Flask API and fixed slow PostgreSQL queries.",
-        "shown": "Backend Developer who added endpoints to a Flask API and fixed slow PostgreSQL queries."
-      },
-      "edits": [
-        {
-          "section": "experience",
-          "field": "description",
-          "current": "Worked on moving some of the old endpoints from PHP to Python",
-          "improved": "Moved some of the old endpoints from PHP to Python",
-          "matchesCV": true,
-          "shown": true
-        }
-      ]
-    },
-    {
-      "id": "qa-tester",
-      "ms": 1485,
-      "summary": {
-        "proposed": "QA Engineer who ran manual test scripts before each release and reported bugs in Jira.",
-        "shown": "QA Engineer who ran manual test scripts before each release and reported bugs in Jira."
-      },
-      "edits": [
-        {
-          "section": "experience",
-          "field": "description",
-          "current": "Duties included testing each release by hand and logging bugs in Jira",
-          "improved": "Tested each release by hand and logged bugs in Jira",
-          "matchesCV": true,
-          "shown": true
-        }
-      ]
-    },
-    {
-      "id": "social-worker",
-      "ms": 5159,
-      "summary": {
-        "proposed": "Social Worker who visited families at home and wrote support plans with a senior colleague.",
-        "shown": "Social Worker who visited families at home and wrote support plans with a senior colleague."
-      },
-      "edits": [
-        {
-          "section": "experience",
-          "field": "description",
-          "current": "Was involved in home visits with a senior colleague, usually three a week",
-          "improved": "Conducted home visits with a senior colleague, usually three a week",
-          "matchesCV": true,
-          "shown": false
-        }
-      ]
-    },
-    {
-      "id": "network-technician",
-      "ms": 4943,
-      "summary": {
-        "proposed": "Network Engineer who replaced switches and cables in branch offices and answered tickets about Wi-Fi problems.",
-        "shown": "Network Engineer who replaced switches and cables in branch offices and answered tickets about Wi-Fi problems."
-      },
-      "edits": [
-        {
-          "section": "experience",
-          "field": "description",
-          "current": "Responsible for answering tickets about Wi-Fi problems, about 25 a week",
-          "improved": "Answered tickets about Wi-Fi problems, about 25 a week",
-          "matchesCV": true,
-          "shown": true
-        }
-      ]
-    },
-    {
-      "id": "content-writer",
-      "ms": 1543,
-      "summary": {
-        "proposed": "Content Writer who wrote two blog articles a week and edited posts from guest authors in WordPress.",
-        "shown": ""
-      },
-      "edits": [
-        {
-          "section": "experience",
-          "field": "description",
-          "current": "Worked on updating old blog posts, around 60 of them, with new screenshots",
-          "improved": "Updated old blog posts, around 60 of them, with new screenshots",
-          "matchesCV": true,
-          "shown": true
-        }
-      ]
-    },
-    {
-      "id": "retail-supervisor",
-      "ms": 2361,
-      "summary": {
-        "proposed": "Store Manager who opened the store, handled cash, and cashed up tills on weekends.",
-        "shown": "Store Manager who opened the store, handled cash, and cashed up tills on weekends."
-      },
-      "edits": [
-        {
-          "section": "experience",
-          "field": "description",
-          "current": "Duties included opening the shop on weekends and cashing up the tills",
-          "improved": "Opened the shop on weekends and cashed up the tills",
-          "matchesCV": true,
-          "shown": true
-        }
-      ]
-    },
-    {
-      "id": "ml-engineer",
-      "ms": 1559,
-      "summary": {
-        "proposed": "Machine Learning Engineer who trained a text classifier in scikit-learn.",
-        "shown": "Machine Learning Engineer who trained a text classifier in scikit-learn."
-      },
-      "edits": [
-        {
-          "section": "experience",
-          "field": "description",
-          "current": "Helped with labelling 5,000 images and checking other people's labels",
-          "improved": "Helped label 5,000 images and check other people's labels",
-          "matchesCV": true,
-          "shown": true
-        }
-      ]
-    },
-    {
-      "id": "electrician",
-      "ms": 4089,
-      "summary": {
-        "proposed": "Electrician who installed sockets and lighting in new homes and tested circuits, and replaced lights and sockets in three schools.",
-        "shown": "Electrician who installed sockets and lighting in new homes and tested circuits, and replaced lights and sockets in three schools."
-      },
-      "edits": [
-        {
-          "section": "experience",
-          "field": "description",
-          "current": "Was responsible for replacing lights and sockets in three schools over the summer",
-          "improved": "Replaced lights and sockets in three schools over the summer",
-          "matchesCV": true,
-          "shown": true
-        }
-      ]
-    },
-    {
-      "id": "supply-chain",
-      "ms": 1444,
-      "summary": {
-        "proposed": "Supply Chain Analyst who updated the stock spreadsheet in Excel and emailed suppliers about late orders.",
-        "shown": "Supply Chain Analyst who updated the stock spreadsheet in Excel and emailed suppliers about late orders."
-      },
-      "edits": [
-        {
-          "section": "experience",
-          "field": "description",
-          "current": "Worked on emailing suppliers about late orders and updating the tracker in Excel",
-          "improved": "Emailed suppliers about late orders and updated the tracker in Excel",
-          "matchesCV": true,
-          "shown": true
-        }
-      ]
-    },
-    {
-      "id": "ux-designer",
-      "ms": 4309,
-      "summary": {
-        "proposed": "UX Designer who sketched wireframes in Figma.",
-        "shown": "UX Designer who sketched wireframes in Figma."
-      },
-      "edits": [
-        {
-          "section": "experience",
-          "field": "description",
-          "current": "Was involved in usability tests with 8 users and made notes for the team",
-          "improved": "Conducted usability tests with 8 users and made notes for the team",
-          "matchesCV": true,
-          "shown": false
-        }
-      ]
-    },
-    {
-      "id": "lab-technician",
-      "ms": 2616,
-      "summary": {
-        "proposed": "Laboratory Technician who prepared and labelled samples and entered results in the lab database.",
-        "shown": "Laboratory Technician who prepared and labelled samples and entered results in the lab database."
-      },
-      "edits": [
-        {
-          "section": "experience",
-          "field": "description",
-          "current": "Responsible for cleaning equipment and tasks such as labelling samples",
-          "improved": "Cleaned equipment and labelled samples",
-          "matchesCV": true,
-          "shown": true
-        }
-      ]
-    },
-    {
-      "id": "recent-graduate",
-      "ms": 1440,
-      "summary": {
-        "proposed": "Junior Developer who wrote a library booking program in Java.",
-        "shown": "Junior Developer who wrote a library booking program in Java."
-      },
-      "edits": [
-        {
-          "section": "experience",
-          "field": "description",
-          "current": "Helped run the university coding society and various events for first-year students",
-          "improved": "Helped run the university coding society and events for first-year students",
-          "matchesCV": true,
-          "shown": true
-        }
-      ]
-    },
-    {
-      "id": "registered-nurse",
-      "ms": 1488,
-      "summary": {
-        "proposed": "Registered Nurse who cared for patients on a 24-bed surgical ward and recorded observations each shift.",
-        "shown": "Registered Nurse who cared for patients on a 24-bed surgical ward and recorded observations each shift."
-      },
-      "edits": [
-        {
-          "section": "experience",
-          "field": "description",
-          "current": "Helped with training two new nurses on the ward's medication round",
-          "improved": "Helped train two new nurses on the ward's medication round",
-          "matchesCV": true,
-          "shown": true
+          "shown": true,
+          "itemIndex": 0
         }
       ]
     },
     {
       "id": "warehouse-operative",
-      "ms": 1412,
+      "ms": 5598,
       "summary": {
         "proposed": "Warehouse Team Leader who picked and packed orders, checked stock deliveries against invoices, and loaded vans.",
         "shown": "Warehouse Team Leader who picked and packed orders, checked stock deliveries against invoices, and loaded vans."
@@ -537,16 +224,131 @@
           "current": "Duties included loading vans and checking deliveries against the paperwork",
           "improved": "Loaded vans and checked deliveries against the paperwork",
           "matchesCV": true,
-          "shown": true
+          "shown": true,
+          "itemIndex": 0
+        }
+      ]
+    },
+    {
+      "id": "product-manager",
+      "ms": 1304,
+      "summary": {
+        "proposed": "Product Manager who interviewed 12 users about onboarding and mobile app.",
+        "shown": ""
+      },
+      "edits": [
+        {
+          "section": "experience",
+          "field": "description",
+          "current": "Was involved in talking to customers about the mobile app, 12 interviews in total",
+          "improved": "Talked to customers about the mobile app in 12 interviews in total",
+          "matchesCV": true,
+          "shown": false,
+          "itemIndex": 0
+        }
+      ]
+    },
+    {
+      "id": "mechanical-engineer",
+      "ms": 5025,
+      "summary": {
+        "proposed": "Mechanical Engineer who drew pump housings in AutoCAD and assisted with testing of pump prototypes.",
+        "shown": "Mechanical Engineer who drew pump housings in AutoCAD and assisted with testing of pump prototypes."
+      },
+      "edits": [
+        {
+          "section": "experience",
+          "field": "description",
+          "current": "Assisted with testing of pump prototypes and wrote down the results in a spreadsheet",
+          "improved": "Assisted with testing of pump prototypes and wrote down the results in a spreadsheet",
+          "matchesCV": true,
+          "shown": false,
+          "itemIndex": 0
+        }
+      ]
+    },
+    {
+      "id": "hr-coordinator",
+      "ms": 5322,
+      "summary": {
+        "proposed": "HR Coordinator who booked interviews, prepared contracts, welcomed new starters, and updated staff records.",
+        "shown": "HR Coordinator who booked interviews, prepared contracts, welcomed new starters, and updated staff records."
+      },
+      "edits": [
+        {
+          "section": "experience",
+          "field": "description",
+          "current": "Responsible for various admin such as booking interviews and updating staff records",
+          "improved": "Booked interviews and updated staff records",
+          "matchesCV": true,
+          "shown": true,
+          "itemIndex": 0
+        }
+      ]
+    },
+    {
+      "id": "civil-engineer",
+      "ms": 1468,
+      "summary": {
+        "proposed": "Site Engineer who set out drainage runs with a total station and took site photos every Friday.",
+        "shown": "Site Engineer who set out drainage runs with a total station and took site photos every Friday."
+      },
+      "edits": [
+        {
+          "section": "experience",
+          "field": "description",
+          "current": "Was responsible for visiting the site every Friday and taking photos of progress",
+          "improved": "Visited the site every Friday and took photos of progress",
+          "matchesCV": true,
+          "shown": true,
+          "itemIndex": 0
+        }
+      ]
+    },
+    {
+      "id": "backend-developer",
+      "ms": 1389,
+      "summary": {
+        "proposed": "Backend Developer who added endpoints to a Flask API in Python, fixed PostgreSQL queries, and moved old endpoints from PHP to Python.",
+        "shown": "Backend Developer who fixed PostgreSQL queries and moved old endpoints from PHP to Python."
+      },
+      "edits": [
+        {
+          "section": "experience",
+          "field": "description",
+          "current": "Worked on moving some of the old endpoints from PHP to Python",
+          "improved": "Moved some of the old endpoints from PHP to Python",
+          "matchesCV": true,
+          "shown": true,
+          "itemIndex": 0
+        }
+      ]
+    },
+    {
+      "id": "qa-tester",
+      "ms": 2652,
+      "summary": {
+        "proposed": "QA Engineer who ran manual test scripts and logged bugs in Jira.",
+        "shown": "QA Engineer who ran manual test scripts and logged bugs in Jira."
+      },
+      "edits": [
+        {
+          "section": "experience",
+          "field": "description",
+          "current": "Duties included testing each release by hand and logging bugs in Jira",
+          "improved": "Tested each release by hand and logged bugs in Jira",
+          "matchesCV": true,
+          "shown": true,
+          "itemIndex": 0
         }
       ]
     },
     {
       "id": "paralegal",
-      "ms": 6063,
+      "ms": 1373,
       "summary": {
-        "proposed": "Paralegal who filed court documents, kept case files up to date, and assisted solicitors with preparing court bundles.",
-        "shown": "Paralegal who filed court documents, kept case files up to date, and assisted solicitors with preparing court bundles."
+        "proposed": "Paralegal who filed court documents and case files for three solicitors.",
+        "shown": "Paralegal who filed court documents and case files for three solicitors."
       },
       "edits": [
         {
@@ -554,6 +356,244 @@
           "field": "description",
           "current": "Assisted two solicitors with preparing court bundles and various filing",
           "improved": "Assisted two solicitors with preparing court bundles and filing",
+          "matchesCV": true,
+          "shown": true,
+          "itemIndex": 0
+        }
+      ]
+    },
+    {
+      "id": "social-worker",
+      "ms": 1406,
+      "summary": {
+        "proposed": "Social Worker who visited families at home and wrote support plans with a senior colleague.",
+        "shown": "Social Worker who visited families at home and wrote support plans with a senior colleague."
+      },
+      "edits": [
+        {
+          "section": "experience",
+          "field": "description",
+          "current": "Was involved in home visits with a senior colleague, usually three a week",
+          "improved": "Conducted home visits with a senior colleague, usually three a week",
+          "matchesCV": true,
+          "shown": false,
+          "itemIndex": 0
+        }
+      ]
+    },
+    {
+      "id": "content-writer",
+      "ms": 5623,
+      "summary": {
+        "proposed": "Content Writer who wrote two blog articles a week in WordPress and edited posts from guest authors.",
+        "shown": ""
+      },
+      "edits": [
+        {
+          "section": "experience",
+          "field": "description",
+          "current": "Worked on updating old blog posts, around 60 of them, with new screenshots",
+          "improved": "Updated old blog posts, around 60 of them, with new screenshots",
+          "matchesCV": true,
+          "shown": true,
+          "itemIndex": 0
+        }
+      ]
+    },
+    {
+      "id": "retail-supervisor",
+      "ms": 1456,
+      "summary": {
+        "proposed": "Store Manager who opened the store, handled cash, and showed new colleagues the till.",
+        "shown": "Store Manager who opened the store, handled cash, and showed new colleagues the till."
+      },
+      "edits": [
+        {
+          "section": "experience",
+          "field": "description",
+          "current": "Duties included opening the shop on weekends and cashing up the tills",
+          "improved": "Opened the shop on weekends and cashed up the tills",
+          "matchesCV": true,
+          "shown": true,
+          "itemIndex": 0
+        }
+      ]
+    },
+    {
+      "id": "ml-engineer",
+      "ms": 1355,
+      "summary": {
+        "proposed": "Machine Learning Engineer who trained a text classifier in scikit-learn.",
+        "shown": "Machine Learning Engineer who trained a text classifier in scikit-learn."
+      },
+      "edits": [
+        {
+          "section": "experience",
+          "field": "description",
+          "current": "Helped with labelling 5,000 images and checking other people's labels",
+          "improved": "Helped label 5,000 images and check other people's labels",
+          "matchesCV": true,
+          "shown": true,
+          "itemIndex": 0
+        }
+      ]
+    },
+    {
+      "id": "electrician",
+      "ms": 2695,
+      "summary": {
+        "proposed": "Electrician who installed sockets and lighting in new homes, tested each circuit, and replaced lights and sockets in three schools.",
+        "shown": "Electrician who installed sockets and lighting in new homes, tested each circuit, and replaced lights and sockets in three schools."
+      },
+      "edits": [
+        {
+          "section": "experience",
+          "field": "description",
+          "current": "Was responsible for replacing lights and sockets in three schools over the summer",
+          "improved": "Replaced lights and sockets in three schools over the summer",
+          "matchesCV": true,
+          "shown": true,
+          "itemIndex": 0
+        }
+      ]
+    },
+    {
+      "id": "supply-chain",
+      "ms": 1460,
+      "summary": {
+        "proposed": "Supply Chain Analyst who updated the stock spreadsheet in Excel and emailed suppliers about late orders.",
+        "shown": "Supply Chain Analyst who updated the stock spreadsheet in Excel and emailed suppliers about late orders."
+      },
+      "edits": [
+        {
+          "section": "experience",
+          "field": "description",
+          "current": "Updated the stock spreadsheet in Excel and emailed suppliers about late orders.",
+          "improved": "Updated the stock spreadsheet in Excel and emailed suppliers about late orders.",
+          "matchesCV": true,
+          "shown": false,
+          "itemIndex": 0
+        },
+        {
+          "section": "experience",
+          "field": "description",
+          "current": "Worked on emailing suppliers about late orders and updating the tracker in Excel",
+          "improved": "Emailed suppliers about late orders and updated the tracker in Excel",
+          "matchesCV": true,
+          "shown": true,
+          "itemIndex": 0
+        }
+      ]
+    },
+    {
+      "id": "ux-designer",
+      "ms": 1421,
+      "summary": {
+        "proposed": "UX Designer who sketched wireframes in Figma and tested designs with users.",
+        "shown": "UX Designer who sketched wireframes in Figma."
+      },
+      "edits": [
+        {
+          "section": "experience",
+          "field": "description",
+          "current": "Was involved in usability tests with 8 users and made notes for the team",
+          "improved": "Helped run usability tests with 8 users and made notes for the team",
+          "matchesCV": true,
+          "shown": true,
+          "itemIndex": 0
+        }
+      ]
+    },
+    {
+      "id": "lab-technician",
+      "ms": 1508,
+      "summary": {
+        "proposed": "Laboratory Technician who prepared samples and entered results in the lab database.",
+        "shown": "Laboratory Technician who prepared samples and entered results in the lab database."
+      },
+      "edits": [
+        {
+          "section": "experience",
+          "field": "description",
+          "current": "Responsible for cleaning equipment and tasks such as labelling samples",
+          "improved": "Cleaned equipment and labelled samples",
+          "matchesCV": true,
+          "shown": true,
+          "itemIndex": 0
+        }
+      ]
+    },
+    {
+      "id": "recent-graduate",
+      "ms": 1134,
+      "summary": {
+        "proposed": "Junior Developer who wrote a library booking program in Java.",
+        "shown": "Junior Developer who wrote a library booking program in Java."
+      },
+      "edits": [
+        {
+          "section": "experience",
+          "field": "description",
+          "current": "Helped run the university coding society and various events for first-year students",
+          "improved": "Helped run the university coding society and events for first-year students",
+          "matchesCV": true,
+          "shown": true,
+          "itemIndex": 0
+        }
+      ]
+    },
+    {
+      "id": "marketing-assistant",
+      "ms": 5423,
+      "summary": {
+        "proposed": "Marketing Executive who wrote the monthly newsletter and scheduled posts for the company page.",
+        "shown": "Marketing Executive who wrote the monthly newsletter and scheduled posts for the company page."
+      },
+      "edits": [
+        {
+          "section": "experience",
+          "field": "description",
+          "itemIndex": 1,
+          "current": "Worked on the monthly newsletter which went out to 3,000 subscribers",
+          "improved": "Wrote the monthly newsletter which went out to 3,000 subscribers",
+          "matchesCV": true,
+          "shown": true
+        }
+      ]
+    },
+    {
+      "id": "chef",
+      "ms": 1662,
+      "summary": {
+        "proposed": "Sous Chef who prepared starters and desserts for up to 80 covers a night and helped the head chef with ordering ingredients and doing the weekly stock count.",
+        "shown": "Sous Chef who prepared starters and desserts for up to 80 covers a night and helped the head chef with ordering ingredients and doing the weekly stock count."
+      },
+      "edits": [
+        {
+          "section": "experience",
+          "field": "description",
+          "itemIndex": 0,
+          "current": "Helped the head chef with ordering ingredients and doing the weekly stock count",
+          "improved": "Helped order ingredients and do the weekly stock count with the head chef",
+          "matchesCV": true,
+          "shown": true
+        }
+      ]
+    },
+    {
+      "id": "network-technician",
+      "ms": 2373,
+      "summary": {
+        "proposed": "Network Engineer who replaced switches and cables in branch offices and answered tickets about Wi-Fi problems.",
+        "shown": "Network Engineer who replaced switches and cables in branch offices and answered tickets about Wi-Fi problems."
+      },
+      "edits": [
+        {
+          "section": "experience",
+          "field": "description",
+          "itemIndex": 0,
+          "current": "Responsible for answering tickets about Wi-Fi problems, about 25 a week",
+          "improved": "Answered tickets about Wi-Fi problems, about 25 a week",
           "matchesCV": true,
           "shown": true
         }

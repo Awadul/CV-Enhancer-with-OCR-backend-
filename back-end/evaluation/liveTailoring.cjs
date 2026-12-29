@@ -14,7 +14,7 @@ const { sendToOpenAIForCVTailor } = require('../dist/utils/openaiClient.js');
 const { AIBusyError, aiModel } = require('../dist/utils/aiClient.js');
 const { reviewableSuggestions, supportedSummary } = require('../dist/utils/jobFit.js');
 
-const PACE_MS = 16_000; // Groq's free plan allows 8,000 tokens a minute
+const PACE_MS = used === 'GROQ_API_KEY' ? 16_000 : 6_000; // Groq's free plan allows 8,000 tokens a minute
 const args = process.argv.slice(2);
 const all = JSON.parse(fs.readFileSync(path.join(__dirname, 'cases.json'), 'utf8'));
 const limit = args.includes('--cases') ? Number(args[args.indexOf('--cases') + 1]) : all.length;
@@ -47,7 +47,16 @@ async function ask(item) {
   }
 }
 
+/** What the app would show, worked out from the saved answers so an old run can be graded with today's checks. */
+function grade(row) {
+  const item = all.find(entry => entry.id === row.id), cv = caseCV(item);
+  if (row.summary) row.summary.shown = supportedSummary(cv, row.summary.proposed, item.jobDescription);
+  // One at a time, to see which edits the app keeps. Reorderings come from code, not the model, so they are left out.
+  for (const edit of row.edits) edit.shown = reviewableSuggestions(cv, [{ itemLabel: '', reason: '', ...edit }], item.jobDescription, ['description']).some(kept => kept.field === 'description');
+}
+
 function save() {
+  rows.forEach(grade);
   const edits = rows.flatMap(row => row.edits), times = rows.filter(row => !row.failed).map(row => row.ms).sort((a, b) => a - b);
   const summaries = rows.filter(row => row.summary?.proposed);
   const summary = {
@@ -67,13 +76,11 @@ async function main() {
       const { result, ms } = await ask(item);
       const cv = caseCV(item);
       const proposed = Array.isArray(result?.suggestions) ? result.suggestions : [];
-      // One at a time, to see which edits the app keeps. Reorderings come from code, not the model, so they are left out.
       const edits = proposed.map(entry => ({
-        section: entry?.section, field: entry?.field, current: entry?.current, improved: entry?.improved, matchesCV: cv.experience[0].description.includes(entry?.current),
-        shown: reviewableSuggestions(cv, [entry], item.jobDescription, ['description']).some(edit => edit.field === 'description'),
+        section: entry?.section, field: entry?.field, itemIndex: entry?.itemIndex, current: entry?.current, improved: entry?.improved, matchesCV: cv.experience[0].description.includes(entry?.current),
       }));
       if (!result?.summary && !proposed.length) throw new Error('The reply was empty or unreadable.');
-      rows.push({ id: item.id, ms, summary: { proposed: result.summary || '', shown: supportedSummary(cv, result.summary, item.jobDescription) }, edits });
+      rows.push({ id: item.id, ms, summary: { proposed: result.summary || '' }, edits });
     } catch (error) {
       if (error instanceof AIBusyError) { console.log('Stopped at a limit. Run again later with --resume.'); break; }
       rows.push({ id: item.id, ms: 0, failed: error.message, edits: [] });

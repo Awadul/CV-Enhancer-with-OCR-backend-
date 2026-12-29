@@ -22,13 +22,19 @@ test('faithful rewording, reordering and date formatting are kept', () => {
   const result = run(after => {
     after.experience[0].description = ['Wrote API tests', 'Built React dashboards for the support team', 'Cut report time by 40%'];
     after.experience[0].start_date = '2020-01';
-    after.summary = 'Developer building internal tools with React and Python.';
+    after.summary = 'Developer building internal React tools.';
   });
   assert.deepEqual(bullets(result), ['Wrote API tests', 'Built React dashboards for the support team', 'Cut report time by 40%']);
   assert.equal(result.fixedCvData.experience[0].start_date, '2020-01');
-  assert.match(result.fixedCvData.summary, /Python/);
+  assert.equal(result.fixedCvData.summary, 'Developer building internal React tools.');
   assert.deepEqual(result.withheld, []);
   assert.equal(result.changes.length, 4);
+});
+test('a summary may not join details from different parts of the CV', () => {
+  // The only Python in this CV is a bug fix in a script.
+  const result = run(after => { after.summary = 'Developer building internal tools with React and Python.'; });
+  assert.equal(result.fixedCvData.summary, cv().summary);
+  assert.match(result.withheld[0].reason, /Joins details/);
 });
 test('invented numbers, results, tools and standing are withheld and the original line stays', () => {
   for (const line of ['Built React dashboards for 12 support agents', 'Built React dashboards for ten support agents', 'Built React dashboards for the support team, improving efficiency', 'Built React and Kubernetes dashboards for the support team', 'Built React dashboards for the support team in Snowflake', 'Led React dashboards for the support team', 'Built scalable React dashboards for the support team', 'Cut React dashboard time for the support team by 40%', 'Built React dashboards for the support team with Python']) {

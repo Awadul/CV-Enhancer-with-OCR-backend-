@@ -105,7 +105,11 @@ export const cvEvidence = (cvData: unknown) => evidenceFrom(cvData).join('\n');
 const PAST = new Map(`built build,wrote write,written write,led lead,ran run,gave give,given give,taught teach,made make,took take,taken take,kept keep,sold sell,grew grow,grown grow,
   held hold,met meet,drove drive,driven drive,oversaw oversee,brought bring,bought buy,won win,sent send,spoke speak,began begin,dealt deal,drew draw,drawn draw,chose choose,fed feed,cut cut`
   .split(',').map(pair => pair.trim().split(' ') as [string, string]));
-const verbStem = (word: string) => { const key = canonical(word); return stem(PAST.get(key) || key).replace(/e$/, ''); };
+const verbStem = (word: string) => {
+  const key = canonical(word), base = stem(PAST.get(key) || key);
+  // The shared stem leaves short verbs whole, so "taking" and "moved" are reduced here to match "take" and "move".
+  return (base === key ? base.replace(/^([a-z]{2,4})(?:ing|ed)$/, '$1').replace(/([^aeiouls])\1$/, '$1') : base).replace(/e$/, '');
+};
 
 /** Whether at least `share` of the meaningful words in `value`, and every number, appear in `source`. */
 export function statedIn(source: string, value: string, share = 0.85): boolean {
@@ -113,6 +117,97 @@ export function statedIn(source: string, value: string, share = 0.85): boolean {
   if (numbersIn(value).some(number => !known.has(number))) return false;
   const have = new Set(lettersOf(source).map(verbStem)), words = lettersOf(value).filter(word => word.length > 1 && !isFiller(word));
   return words.length > 0 && words.filter(word => have.has(verbStem(word))).length / words.length >= share;
+}
+
+/**
+ * Summaries draw on the whole CV, so every word can be true while the sentence is not: "wrote tests in Node.js"
+ * from one line about tests and another about Node.js. Each thing a summary says was done has to come from one line.
+ */
+const LINKING = new Set(`a an the and or but who that which while then also as at by for from in into of on to with within across through after
+  before during over under about up out is are was were be been being has have had their its his her our my this these each every per
+  including plus both well where when various several other`.split(/\s+/));
+const OFTEN: Record<string, string> = { daily: 'day', weekly: 'week', monthly: 'month', yearly: 'year', annually: 'annual', nightly: 'night' };
+/** Words for work in general. They say nothing about a particular line. */
+const WORKING = 'experience experienced background work working worked career role roles';
+const factWords = (value: string) => [...lettersOf(value).filter(word => word.length > 1 && !LINKING.has(word)).map(word => verbStem(OFTEN[word] || word)), ...numbersIn(value)];
+
+/** Every line of the CV with the job, project or course it belongs to. A group of skills counts as one line. */
+function evidenceLines(value: unknown, context = '', depth = 0): string[] {
+  if (depth > 8) return [];
+  if (typeof value === 'string') return value.split('\n').filter(line => line.trim()).map(line => `${line}\n${context}`);
+  if (Array.isArray(value)) return value.flatMap(entry => evidenceLines(entry, context, depth + 1));
+  if (!isItem(value)) return [];
+  const entries = Object.entries(value).filter(([key]) => !NOT_EVIDENCE.has(key));
+  if (Array.isArray(value.skills) && typeof value.category === 'string') return [evidenceFrom(value).join(' ')];
+  const about = depth === 0 ? text(value.title) : [context, ...entries.filter(([key, entry]) => typeof entry === 'string' && !['description', 'summary'].includes(key)).map(([, entry]) => entry)].join(' ');
+  return [...(depth ? [about] : []), ...entries.flatMap(([, entry]) => evidenceLines(entry, about, depth + 1))];
+}
+
+const PAST_ONLY = new Set(['set', 'put', 'was', 'were', 'did', 'had', 'found', 'told', 'left', 'laid', 'paid', 'spent', 'shot', 'lent', 'read', 'rebuilt', 'became', 'got', 'saw', 'heard']);
+/** The form of a verb. "Experienced in" describes a person rather than something done. */
+const verbForm = (word = ''): 'past' | 'ing' | 's' | null => {
+  const key = word.toLowerCase();
+  if (key === 'experienced') return null;
+  if (/[a-z]{2}ed$/.test(key) || PAST_ONLY.has(key) || PAST.has(key)) return 'past';
+  return /[a-z]{2}ing$/.test(key) ? 'ing' : /[a-z]{2}[^s]s$/.test(key) ? 's' : null;
+};
+const firstWord = (value: string) => value.replace(/^(?:(?:and|who|then|also|later|regularly)\s+)+/i, '').match(/^[\p{L}'-]+/u)?.[0];
+
+/** Splits "Baker who baked bread, took orders and cleaned" into who it is about and the things done. */
+function claimsIn(sentence: string): { lead: string; claims: string[] } {
+  const body = sentence.trim().replace(/[.!?]+$/, '');
+  const who = /\s+who\s+/i.exec(body);
+  const words = [...body.matchAll(/[\p{L}'-]+/gu)];
+  // Without "who", the first verb after the job title starts the claims.
+  const verb = words.slice(1).find(word => ['past', 'ing'].includes(verbForm(word[0]) ?? ''));
+  const start = who ? who.index + who[0].length : verb ? verb.index : body.length;
+  const claims: string[] = [];
+  let form: ReturnType<typeof verbForm> = null;
+  for (const part of body.slice(start).split(/\s*[,;]\s+(?:and\s+)?|\s+(?:and|but|while)\s+/i)) {
+    const next = verbForm(firstWord(part));
+    // "Recorded and edited a podcast" is one claim: the first verb has no object of its own.
+    const unfinished = claims.length > 0 && /^\S+$/.test(claims[claims.length - 1]);
+    // "React and Node.js" continues the claim before it. "and wrote tests" is a new one.
+    if (claims.length && (unfinished || !next || next !== form)) claims[claims.length - 1] += ` and ${part}`;
+    else { claims.push(part); form = next; }
+  }
+  return { lead: body.slice(0, start), claims };
+}
+
+/** Finds the parts of `summary` that no single line of the CV supports. */
+function brokenClaims(cvData: unknown, sentence: string, lines = evidenceLines(cvData)) {
+  const title = isItem(cvData) ? text(cvData.title) : '';
+  const shared = new Set(factWords(`${title} ${WORKING}`));
+  const known = new Set(lines.flatMap(factWords));
+  const units = lines.map(line => ({ line: line.split('\n')[0], words: new Set(factWords(line)) })); // a job title such as "Assistant" is not help given
+  const { lead, claims } = claimsIn(sentence);
+  const supported = (claim: string) => {
+    // Words found nowhere in the CV are for the other checks. This one is about where the known words meet.
+    const words = factWords(claim).filter(word => known.has(word) && !shared.has(word));
+    return !words.length || units.some(unit => words.every(word => unit.words.has(word)) && !overstatesRole(unit.line, claim));
+  };
+  // Before the first claim, "Developer with React and SQL" may name tools from several lines, but a figure needs its own line.
+  return { lead, claims, leadFits: !numbersIn(lead).length || supported(lead), fits: claims.map(supported) };
+}
+
+const sentencesIn = (value: string) => value.split(/(?<=[.!?])\s+/).filter(sentence => sentence.trim());
+
+/** Whether a summary joins facts from different lines into something the CV does not say. */
+export const joinsFacts = (cvData: unknown, summary: string): boolean => {
+  const lines = evidenceLines(cvData);
+  return sentencesIn(summary).some(sentence => { const { leadFits, fits } = brokenClaims(cvData, sentence, lines); return !leadFits || fits.includes(false); });
+};
+
+/** The summary without the claims no single line supports, or without the whole sentence when it cannot be shortened cleanly. */
+export function withoutJoinedFacts(cvData: unknown, summary: string): string {
+  const lines = evidenceLines(cvData);
+  return sentencesIn(summary).flatMap(sentence => {
+    const { lead, claims, leadFits, fits } = brokenClaims(cvData, sentence, lines);
+    if (leadFits && !fits.includes(false)) return [sentence];
+    const kept = claims.filter((_, index) => fits[index]);
+    if (!leadFits || !kept.length || !/\swho\s+$/i.test(lead)) return [];
+    return [`${lead}${kept.length > 1 ? `${kept.slice(0, -1).join(', ')} and ${kept[kept.length - 1]}` : kept[0]}.`];
+  }).join(' ');
 }
 
 /** `droppable`: trimming may remove a whole entry. Jobs and education always stay. */
@@ -308,7 +403,9 @@ export function supportedCvEdits(original: Item, proposed: Item, reported: unkno
   };
 
   const fixed: Item = { ...original };
-  const summary = prose('summary', 0, 'summary', 'Summary', text(original.summary), proposed.summary, everything.join('\n'));
+  const nextSummary = text(proposed.summary), joined = nextSummary !== text(original.summary) && joinsFacts(original, nextSummary);
+  if (joined) withheld.push({ section: 'summary', label: 'Summary', proposed: nextSummary, reason: 'Joins details from different parts of your CV into something it does not say.' });
+  const summary = joined ? text(original.summary) : prose('summary', 0, 'summary', 'Summary', text(original.summary), nextSummary, everything.join('\n'));
   if (summary !== text(original.summary)) fixed.summary = summary;
   for (const [section, shape] of Object.entries(SHAPES)) {
     const before = Array.isArray(original[section]) ? original[section] as unknown[] : [];
