@@ -1,60 +1,48 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.jobKeywords = void 0;
 exports.cvDataToText = cvDataToText;
+exports.hasMeasurableResult = hasMeasurableResult;
 exports.checkATSRules = checkATSRules;
-const REQUIRED_SECTIONS = [
-    { name: 'Contact Information', patterns: [/email|e-mail|phone|mobile|github|linkedin/i] },
-    { name: 'Professional Summary', patterns: [/summary|profile|about me|objective/i] },
-    { name: 'Work Experience', patterns: [/experience|employment|work history|professional background/i] },
-    { name: 'Education', patterns: [/education|academic|degree|university|college/i] },
-    { name: 'Skills', patterns: [/skills|technologies|technical skills|competencies/i] },
-];
-const ACTION_VERBS = [
-    'achieved', 'accelerated', 'acquired', 'adapted', 'addressed', 'administered',
-    'advanced', 'analyzed', 'applied', 'architected', 'assembled', 'audited',
-    'authored', 'automated', 'built', 'calculated', 'catalyzed', 'chaired',
-    'championed', 'clarified', 'classified', 'coached', 'collaborated', 'compiled',
-    'completed', 'composed', 'conceived', 'conducted', 'configured', 'consolidated',
-    'constructed', 'consulted', 'converted', 'coordinated', 'created', 'cultivated',
-    'customized', 'debugged', 'decreased', 'defined', 'delegated', 'delivered',
-    'demonstrated', 'deployed', 'designed', 'detailed', 'determined', 'developed',
-    'devised', 'diagnosed', 'directed', 'discovered', 'documented', 'doubled',
-    'drove', 'earned', 'edited', 'educated', 'eliminated', 'enabled', 'encouraged',
-    'engineered', 'enhanced', 'established', 'evaluated', 'examined', 'executed',
-    'expanded', 'expedited', 'extracted', 'facilitated', 'fashioned', 'filed',
-    'finalized', 'forecasted', 'formulated', 'fortified', 'founded', 'generated',
-    'governed', 'grew', 'guided', 'hired', 'identified', 'illustrated', 'implemented',
-    'improved', 'improvised', 'increased', 'influenced', 'informed', 'initiated',
-    'innovated', 'instituted', 'integrated', 'introduced', 'invented', 'investigated',
-    'launched', 'lead', 'led', 'leveraged', 'maintained', 'managed', 'marketed',
-    'mentored', 'merged', 'met', 'migrated', 'minimized', 'modelled', 'modified',
-    'monitored', 'motivated', 'navigated', 'negotiated', 'nurtured', 'optimized',
-    'orchestrated', 'organized', 'outlined', 'overhauled', 'oversaw', 'performed',
-    'pioneered', 'planned', 'prepared', 'presented', 'prevented', 'produced',
-    'programmed', 'progressed', 'projected', 'promoted', 'proposed', 'protected',
-    'provided', 'published', 'purchased', 'pursued', 'qualified', 'raised',
-    'recommended', 'reconciled', 'recorded', 'recruited', 'redesigned', 'reduced',
-    'reengineered', 'refactored', 'reorganized', 'repaired', 'replaced', 'reported',
-    'represented', 'researched', 'resolved', 'responded', 'restored', 'restructured',
-    'retained', 'retrieved', 'revamped', 'reviewed', 'revised', 'revitalized',
-    'saved', 'scheduled', 'secured', 'selected', 'served', 'simplified', 'sold',
-    'solved', 'spearheaded', 'stabilized', 'standardized', 'started', 'stimulated',
-    'streamlined', 'strengthened', 'structured', 'succeeded', 'suggested', 'summarized',
-    'supervised', 'supported', 'surpassed', 'surveyed', 'systematized', 'targeted',
-    'trained', 'transformed', 'trimmed', 'tripled', 'troubleshooted', 'tutored',
-    'uncovered', 'undertook', 'unified', 'upgraded', 'validated', 'vendored',
-    'visualized', 'won', 'wrote',
-];
-const QUANTIFIED_PATTERN = /\b(\d+[%x]|\d{2,})\b/;
-function countOccurrences(text, patterns) {
-    let count = 0;
-    for (const pattern of patterns) {
-        const matches = text.match(pattern);
-        if (matches)
-            count += matches.length;
-    }
-    return count;
-}
+const jobKeywords_1 = require("./jobKeywords");
+var jobKeywords_2 = require("./jobKeywords");
+Object.defineProperty(exports, "jobKeywords", { enumerable: true, get: function () { return jobKeywords_2.jobKeywords; } });
+/**
+ * CV readiness score: a transparent checklist, not a reproduction of any real
+ * applicant tracking system. Points are earned by content, never by the mere
+ * presence of a heading or an empty field.
+ */
+const VERBS = `achieved accelerated acquired adapted addressed administered advanced advised analyzed analysed answered applied architected
+  arranged assembled assessed assisted audited authored automated balanced built calculated cared chaired championed checked clarified classified
+  coached collaborated collected communicated compiled completed composed conducted configured consolidated constructed consulted contributed
+  converted coordinated counselled created cultivated customized cut debugged decreased defined delegated delivered demonstrated deployed designed
+  detected determined developed devised diagnosed directed discovered documented doubled drafted drove earned edited educated eliminated enabled
+  encouraged engineered enhanced ensured established evaluated examined exceeded executed expanded expedited facilitated filed finalized fixed
+  forecasted formulated founded gained generated governed grew guided handled headed helped hired hosted identified illustrated implemented improved
+  increased influenced informed initiated inspected installed instituted instructed integrated interviewed introduced invented investigated
+  launched led leveraged liaised maintained managed mapped marketed measured mentored merged met migrated minimized modelled modernized modified
+  monitored motivated navigated negotiated nursed operated optimized orchestrated ordered organized organised outlined overhauled oversaw owned
+  participated performed pioneered planned prepared presented prevented prioritized prioritised processed produced programmed promoted proposed
+  protected prototyped provided published purchased raised ran reconciled recommended recorded recruited redesigned reduced refactored rehabilitated
+  reorganized repaired replaced replied reported represented researched resolved responded restored restructured retained retrieved revamped
+  reviewed revised saved scaled scheduled secured selected served shaped shipped simplified sold solved spearheaded standardized started streamlined
+  strengthened structured supervised supplied supported surveyed targeted taught tested tracked trained transformed translated treated trimmed
+  tripled troubleshot tutored unified updated upgraded used utilized validated verified visualized won worked wrote`.split(/\s+/);
+/** Openings that are verbs but hide what the person did. */
+const WEAK_VERBS = new Set(['experienced', 'skilled', 'based', 'need', 'dedicated', 'motivated', 'qualified', 'detailed', 'worked', 'helped', 'participated', 'used', 'utilized', 'assisted']);
+const IRREGULAR = ['build', 'cut', 'drive', 'grow', 'lead', 'meet', 'oversee', 'run', 'sell', 'teach', 'win', 'write'];
+const STRONG_VERBS = new Set([...IRREGULAR, ...VERBS.filter(verb => !WEAK_VERBS.has(verb)).flatMap(verb => {
+        if (!verb.endsWith('ed'))
+            return [verb];
+        const base = verb.slice(0, -2);
+        // Current roles use the present tense: "managed" also accepts "manage", "planned" accepts "plan".
+        return [verb, base, `${base}e`, base.replace(/i$/, 'y'), base.replace(/(.)\1$/, '$1')];
+    })]);
+const opensWithAction = (line) => {
+    const first = (/^[a-z]+/i.exec(line)?.[0] || '').toLowerCase();
+    return !WEAK_VERBS.has(first) && (STRONG_VERBS.has(first) || /^[a-z]{3,}ed$/.test(first));
+};
+const MISSPELLINGS = /\b(?:teh|reciev(?:e|ed|ing)|acheiv(?:e|ed|ement|ements)|definately|seperat(?:e|ed|ely)|occured|responsibilites|managment|experiance|enviroment|sucess(?:ful|fully)?|proffesional|developement|maintainance|liason|comunication|knowlege)\b/gi;
 function cvDataToText(cvData) {
     const parts = [];
     if (cvData.first_name || cvData.last_name) {
@@ -73,14 +61,14 @@ function cvDataToText(cvData) {
         if (c.location)
             parts.push(`Location: ${c.location}`);
     }
-    if (Array.isArray(cvData.education)) {
+    if (Array.isArray(cvData.education) && cvData.education.length) {
         parts.push('Education:');
         for (const edu of cvData.education) {
             const e = edu;
             parts.push(`- ${e.degree || ''} ${e.field || ''} at ${e.institution || ''} (${e.start_date || ''} - ${e.end_date || ''})`);
         }
     }
-    if (Array.isArray(cvData.experience)) {
+    if (Array.isArray(cvData.experience) && cvData.experience.length) {
         parts.push('Experience:');
         for (const exp of cvData.experience) {
             const e = exp;
@@ -95,7 +83,7 @@ function cvDataToText(cvData) {
             }
         }
     }
-    if (Array.isArray(cvData.projects)) {
+    if (Array.isArray(cvData.projects) && cvData.projects.length) {
         parts.push('Projects:');
         for (const proj of cvData.projects) {
             const p = proj;
@@ -106,7 +94,7 @@ function cvDataToText(cvData) {
                 parts.push(`  Technologies: ${p.technologies.join(', ')}`);
         }
     }
-    if (Array.isArray(cvData.skills)) {
+    if (Array.isArray(cvData.skills) && cvData.skills.length) {
         parts.push('Skills:');
         for (const skill of cvData.skills) {
             const s = skill;
@@ -114,14 +102,14 @@ function cvDataToText(cvData) {
             parts.push(`- ${s.category || ''}: ${skillList}`);
         }
     }
-    if (Array.isArray(cvData.certifications)) {
+    if (Array.isArray(cvData.certifications) && cvData.certifications.length) {
         parts.push('Certifications:');
         for (const cert of cvData.certifications) {
             const c = cert;
             parts.push(`- ${c.name || ''} (${c.issuer || ''})`);
         }
     }
-    if (Array.isArray(cvData.languages_spoken)) {
+    if (Array.isArray(cvData.languages_spoken) && cvData.languages_spoken.length) {
         parts.push('Languages:');
         for (const lang of cvData.languages_spoken) {
             const l = typeof lang === 'string' ? { language: lang } : lang;
@@ -130,152 +118,197 @@ function cvDataToText(cvData) {
     }
     return parts.join('\n');
 }
-function checkATSRules(content, jobDescription) {
-    const sections = [];
-    const recommendations = [];
-    let totalScore = 0;
-    let totalMaxScore = 0;
-    // 1. Required Sections Check
-    const sectionRules = [];
-    let foundSections = 0;
-    for (const section of REQUIRED_SECTIONS) {
-        const passed = section.patterns.some((p) => p.test(content));
-        if (passed)
-            foundSections++;
-        sectionRules.push({
-            rule: `Section: ${section.name}`,
-            passed,
-            score: passed ? 15 : 0,
-            maxScore: 15,
-            details: passed ? `Found` : `Missing — add a "${section.name}" section`,
-        });
-    }
-    if (foundSections < REQUIRED_SECTIONS.length) {
-        const missing = REQUIRED_SECTIONS
-            .filter((s) => !s.patterns.some((p) => p.test(content)))
-            .map((s) => s.name);
-        recommendations.push(`Add missing sections: ${missing.join(', ')}`);
-    }
-    sections.push({ category: 'Required Sections', rules: sectionRules });
-    // 2. Action Verbs
-    const verbMatches = content.match(new RegExp(`\\b(${ACTION_VERBS.join('|')})\\b`, 'gi'));
-    const verbCount = verbMatches ? verbMatches.length : 0;
-    const verbScore = Math.min(verbCount * 2, 20);
-    const verbRule = {
-        rule: 'Action Verbs',
-        passed: verbCount >= 5,
-        score: verbScore,
-        maxScore: 20,
-        details: verbCount >= 5
-            ? `Found ${verbCount} action verbs — good`
-            : `Only ${verbCount} action verbs — aim for at least 5`,
-    };
-    if (verbCount < 5)
-        recommendations.push(`Use more action verbs (found ${verbCount}, aim for 5+)`);
-    sections.push({ category: 'Language Quality', rules: [verbRule] });
-    // 3. Quantified Achievements
-    const quantifiedMatches = content.match(QUANTIFIED_PATTERN);
-    const hasQuantified = !!quantifiedMatches;
-    const qRule = {
-        rule: 'Quantified Achievements',
-        passed: hasQuantified,
-        score: hasQuantified ? 20 : 0,
-        maxScore: 20,
-        details: hasQuantified
-            ? 'Found quantified metrics — excellent for ATS'
-            : 'No quantified achievements — add numbers, percentages, or metrics',
-    };
-    if (!hasQuantified)
-        recommendations.push('Add quantified achievements (%, $$, numbers) to strengthen impact');
-    sections.push({ category: 'Content Quality', rules: [qRule] });
-    // 4. Keyword Match vs Job Description
-    if (jobDescription && jobDescription.trim()) {
-        const cvWords = new Set(content.toLowerCase().match(/\b[a-z]{3,}\b/g) || []);
-        const jdWords = new Set(jobDescription.toLowerCase().match(/\b[a-z]{3,}\b/g) || []);
-        const techKeywords = ['react', 'angular', 'vue', 'node', 'python', 'java', 'aws', 'docker',
-            'kubernetes', 'sql', 'typescript', 'javascript', 'api', 'rest', 'graphql', 'mongodb',
-            'postgresql', 'redis', 'git', 'ci/cd', 'terraform', 'linux', 'agile', 'scrum',
-        ];
-        const missingKeywords = [];
-        for (const kw of techKeywords) {
-            if (jdWords.has(kw) && !cvWords.has(kw)) {
-                missingKeywords.push(kw);
-            }
-        }
-        const jdUniqueWords = new Set();
-        for (const w of jdWords) {
-            if (!cvWords.has(w) && w.length > 3)
-                jdUniqueWords.add(w);
-        }
-        const keywordScore = Math.max(0, 20 - missingKeywords.length * 3);
-        const kwRule = {
-            rule: 'Keyword Match with Job Description',
-            passed: missingKeywords.length <= 2,
-            score: keywordScore,
-            maxScore: 20,
-            details: missingKeywords.length === 0
-                ? 'All key tech keywords matched'
-                : `Missing keywords: ${missingKeywords.join(', ') || 'none detected'}`,
-        };
-        if (missingKeywords.length > 0) {
-            recommendations.push(`Add missing keywords to align with job: ${missingKeywords.join(', ')}`);
-        }
-        sections.push({ category: 'Job Description Alignment', rules: [kwRule] });
-    }
-    // 5. Length Check
-    const wordCount = content.split(/\s+/).length;
-    const optimalLength = wordCount >= 300 && wordCount <= 1200;
-    const lengthRule = {
-        rule: 'CV Length',
-        passed: optimalLength,
-        score: optimalLength ? 10 : wordCount < 300 ? 3 : 5,
-        maxScore: 10,
-        details: optimalLength
-            ? `${wordCount} words — optimal length`
-            : wordCount < 300
-                ? `Too short (${wordCount} words) — aim for 300-1200`
-                : `Too long (${wordCount} words) — consider trimming below 1200`,
-    };
-    if (!optimalLength) {
-        recommendations.push(wordCount < 300 ? 'CV is too short — add more details' : 'CV is too long — trim to under 1200 words');
-    }
-    sections.push({ category: 'Formatting', rules: [lengthRule] });
-    // 6. Spelling basics — common typos
-    const COMMON_TYPOS = [
-        /\bmanger\b/i, /\bteh\b/i, /\brecieve\b/i, /\bacheive\b/i,
-        /\bdefinately\b/i, /\bseperate\b/i, /\boccured\b/i, /\bu?til(?!ity)/i,
-    ];
-    const typoMatches = [];
-    for (const typo of COMMON_TYPOS) {
-        const m = content.match(typo);
-        if (m)
-            typoMatches.push(m[0]);
-    }
-    const spellRule = {
-        rule: 'Spelling',
-        passed: typoMatches.length === 0,
-        score: typoMatches.length === 0 ? 10 : Math.max(0, 10 - typoMatches.length * 3),
-        maxScore: 10,
-        details: typoMatches.length === 0
-            ? 'No common typos detected'
-            : `Possible typos found: ${typoMatches.join(', ')}`,
-    };
-    if (typoMatches.length > 0)
-        recommendations.push(`Fix possible typos: ${typoMatches.join(', ')}`);
-    sections.push({ category: 'Formatting', rules: [spellRule] });
-    // Compile totals
-    for (const section of sections) {
-        for (const rule of section.rules) {
-            totalScore += rule.score;
-            totalMaxScore += rule.maxScore;
-        }
-    }
-    const percentage = totalMaxScore > 0 ? Math.round((totalScore / totalMaxScore) * 100) : 0;
+const EMAIL = /[^\s@|,;<>]{1,64}@[^\s@|,;<>]{1,190}\.[a-z]{2,}/i;
+const PHONE = /\+?\d[\d\s().-]{7,20}\d/;
+const PROFILE_LINK = /https?:\/\/|www\.|linkedin\.com|github\.com/i;
+const MONTH = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?';
+const DATE = new RegExp(`\\b(?:${MONTH}\\s+(?:19|20)\\d{2}|\\d{1,2}[/.-](?:19|20)\\d{2}|(?:19|20)\\d{2}[/.-]\\d{1,2}|(?:19|20)\\d{2})\\b`, 'i');
+const BULLET = /^\s*[•·▪◦●‣*–-]\s*/;
+const text = (value) => (typeof value === 'string' ? value.trim() : '');
+const entries = (value) => (Array.isArray(value) ? value : []).filter(item => item && typeof item === 'object');
+const countWords = (value) => (value.match(/[\p{L}\p{N}][\p{L}\p{N}'’+#./-]*/gu) || []).length;
+const NOT_CONTENT = new Set(['photo', 'links', 'references', 'sectionOrder', 'id', 'type', 'theme', 'level']);
+function contentLines(value, depth = 0) {
+    if (typeof value === 'string')
+        return value.split(/\n+/).map(line => line.trim().slice(0, 1000)).filter(Boolean);
+    if (!value || typeof value !== 'object' || depth > 6)
+        return [];
+    if (Array.isArray(value))
+        return value.flatMap(item => contentLines(item, depth + 1));
+    return Object.entries(value).flatMap(([key, item]) => (NOT_CONTENT.has(key) ? [] : contentLines(item, depth + 1)));
+}
+function profileFromData(cv) {
+    const contact = (cv.contact && typeof cv.contact === 'object' ? cv.contact : {});
+    const roles = [...entries(cv.experience), ...entries(cv.projects), ...entries(cv.internship_volunteering)];
+    const roleLines = roles.flatMap(role => [
+        ...(Array.isArray(role.description) ? role.description : text(role.description).split(/\n+/)).map(text),
+        text(role.summary),
+    ]).map(line => line.replace(BULLET, '').slice(0, 1000)).filter(Boolean);
+    const described = roles.filter(role => text(role.title) || text(role.company) || text(role.project_name) || text(role.involvement));
+    const datable = described.filter(role => !text(role.project_name) && role.type !== 'Project');
+    const dated = (role) => Boolean(text(role.start_date) || text(role.end_date));
     return {
-        overallScore: totalScore,
-        maxScore: totalMaxScore,
-        percentage,
-        sections,
-        recommendations,
+        lines: contentLines(cv),
+        email: EMAIL.test(text(contact.email)),
+        otherContact: PHONE.test(text(contact.phone)) || contentLinks(contact.links),
+        summaryWords: countWords(text(cv.summary)),
+        experienceWords: described.length ? countWords(roleLines.join(' ')) : 0,
+        hasEducation: entries(cv.education).some(item => (text(item.degree) || text(item.field)) && text(item.institution)),
+        skillCount: entries(cv.skills).flatMap(group => (Array.isArray(group.skills) ? group.skills : [])).filter(skill => text(skill)).length,
+        datedRoles: datable.length ? datable.filter(dated).length / datable.length : described.length ? 1 : 0,
+        bullets: roleLines,
     };
+}
+function contentLinks(links) {
+    return Boolean(links && typeof links === 'object' && Object.values(links).some(link => text(link)));
+}
+const HEADINGS = [
+    ['summary', /^(?:(?:professional|career|executive|personal) )?(?:summary|profile|statement|objective)$|^about(?: me)?$/],
+    ['experience', /^(?:(?:work|professional|employment|relevant|clinical|teaching|career|industry|volunteer|volunteering|key|personal|academic|selected) )*(?:experience|history|employment|projects?|internships?|volunteering)$/],
+    ['education', /^(?:education|academic (?:background|qualifications)|qualifications)(?: (?:and|&) (?:training|qualifications|certifications))?$/],
+    ['skills', /^(?:(?:technical|key|core|professional|clinical|relevant) )*(?:skills|competencies|technologies|expertise)(?: (?:and|&) [a-z]+)?$/],
+    ['other', /^(?:certifications?|licen[cs]es?|awards?|languages|interests|hobbies|references|publications|courses|training|contact(?: (?:details|information))?|achievements)$/],
+];
+function headingOf(line) {
+    if (line.length > 400)
+        return null;
+    const spaced = /^(?:\S ){3,}\S$/.test(line) ? line.replace(/ /g, '') : line;
+    const [, label, rest] = /^([^:]{3,50})(?::\s*(.*))?$/.exec(spaced) || [];
+    if (!label)
+        return null;
+    const name = label.toLowerCase().replace(/[^a-z& ]/g, ' ').replace(/\s+/g, ' ').trim();
+    const match = HEADINGS.find(([, pattern]) => pattern.test(name));
+    return match ? { section: match[0], rest: rest || '' } : null;
+}
+function profileFromText(content) {
+    const lines = content.split(/\r?\n/).map(line => line.trim().slice(0, 1000)).filter(Boolean);
+    const sections = { summary: [], experience: [], education: [], skills: [], other: [] };
+    let current = null;
+    const marked = [];
+    let open = false;
+    for (const line of lines) {
+        const heading = headingOf(line);
+        if (heading) {
+            current = heading.section;
+            open = false;
+            if (heading.rest)
+                sections[current].push(heading.rest);
+            continue;
+        }
+        if (current)
+            sections[current].push(line);
+        if (BULLET.test(line)) {
+            marked.push(line.replace(BULLET, ''));
+            open = true;
+        }
+        // PDF extraction wraps long bullets onto following lines.
+        else if (open && /^[a-z0-9(]/.test(line))
+            marked[marked.length - 1] += ` ${line}`;
+        else
+            open = false;
+    }
+    const experience = sections.experience.join(' ');
+    return {
+        lines,
+        email: EMAIL.test(content.slice(0, 60000)),
+        otherContact: lines.slice(0, 15).some(line => PHONE.test(line)) || PROFILE_LINK.test(content),
+        summaryWords: countWords(sections.summary.join(' ')),
+        experienceWords: countWords(experience),
+        hasEducation: countWords(sections.education.join(' ')) >= 3,
+        skillCount: sections.skills.join(', ').split(/[,;|•·]/).filter(item => /[a-z]/i.test(item)).length,
+        datedRoles: DATE.test(experience) ? 1 : 0,
+        bullets: (marked.length ? marked : sections.experience.filter(line => countWords(line) >= 5 && !DATE.test(line))).map(line => line.slice(0, 1000)),
+    };
+}
+/** True for amounts and outcomes; false for years, dates, phone numbers and product versions. */
+function hasMeasurableResult(line) {
+    const cleaned = line
+        .replace(new RegExp(DATE.source.replace('|(?:19|20)\\d{2})', ')'), 'gi'), ' ')
+        .replace(/\b24\/7\b/g, ' ')
+        .replace(/\b(?:ISO|Python|Java|HTML|CSS|PHP|Office|Windows|Angular|Vue|Level|Grade|Phase|Tier|Band|Web|Version|v)\s?\d+(?:[.:]\d+)*/g, ' ')
+        .replace(/(?<=\S\s)[A-Z]\w{0,30}\s\d{1,6}(?:\.\d{1,3})?(?![\d%,.])/g, ' ')
+        .replace(/\b(?:19|20)\d{2}\b(?!\s+[a-z]{3,}s\b)/g, ' ');
+    if (/(?:[$£€¥₹]|\b(?:USD|GBP|EUR|PKR|Rs\.?)\s?)\d/.test(cleaned))
+        return true;
+    if (/\d\s?(?:%|(?:percent|x|k|m|bn|ms|kg|km|gb|tb)\b)/i.test(cleaned))
+        return true;
+    if (/\b(?:doubled|tripled|quadrupled|halved)\b/i.test(cleaned))
+        return true;
+    const plain = cleaned.replace(/\+?\d[\d\s().-]{7,20}\d/g, ' ');
+    return /\b\d{1,3}(?:,\d{3}){1,4}\b|\b\d{1,6}\+?\s+(?!(?:and|or|to|in|for|on|with|at|of|the|from|by|years?|yrs?)\b)[a-z][a-z-]{2,}/.test(plain);
+}
+const rule = (name, score, maxScore, passed, details) => ({ rule: name, passed, score: Math.max(0, Math.min(maxScore, Math.round(score))), maxScore, details });
+const presence = (name, points, ok, found, missing) => rule(name, ok ? points : 0, points, ok, ok ? found : missing);
+function checkATSRules(content, jobDescription, cvData) {
+    const profile = cvData ? profileFromData(cvData) : profileFromText(content.slice(0, 60000));
+    const { bullets } = profile;
+    const allText = profile.lines.join(' ');
+    const wordCount = countWords(allText);
+    const distinctWords = new Set(allText.toLowerCase().match(/[\p{L}]{2,}/gu) || []).size;
+    const hasSubstance = distinctWords >= 40;
+    const recommendations = [];
+    const advise = (item, advice) => { if (!item.passed)
+        recommendations.push(advice); return item; };
+    const contactScore = (profile.email ? 5 : 0) + (profile.otherContact ? 3 : 0);
+    const sections = [{
+            category: 'Essential sections',
+            rules: [
+                advise(rule('Contact details', contactScore, 8, contactScore === 8, contactScore === 8 ? 'Email and a phone number or profile link found' : profile.email ? 'Email found, but no phone number or profile link' : 'No email address found'), 'Add an email address and a phone number or profile link.'),
+                advise(presence('Professional summary', 5, profile.summaryWords >= 10, 'Found', 'No summary with at least a sentence of content'), 'Add a two or three sentence summary of your background.'),
+                advise(presence('Work experience or projects', 12, profile.experienceWords >= 12, 'Found, with descriptions', 'No role or project with a description of what you did'), 'Describe what you did in at least one role or project.'),
+                advise(presence('Education', 5, profile.hasEducation, 'Found', 'No qualification with an institution found'), 'Add your education, or relevant training if you have no formal qualification.'),
+                advise(presence('Skills', 5, profile.skillCount >= 3, `${profile.skillCount} skills listed`, 'Fewer than three skills listed'), 'Add a skills section with the skills you use.'),
+                advise(rule('Dates on roles', profile.datedRoles * 5, 5, profile.datedRoles === 1, profile.datedRoles === 1 ? 'Dates found' : 'Some or all roles have no dates'), 'Add start and end dates to each role.'),
+            ],
+        }];
+    const strong = bullets.filter(opensWithAction).length;
+    const measured = bullets.filter(hasMeasurableResult).length;
+    const detailed = bullets.filter(line => countWords(line) >= 7).length;
+    const measuredTarget = Math.max(1, Math.min(3, Math.ceil(bullets.length / 4)));
+    const strongShare = bullets.length ? strong / bullets.length : 0;
+    sections.push({
+        category: 'Experience quality',
+        rules: [
+            advise(rule('Action-led descriptions', Math.min(1, strongShare / 0.6) * 10 * Math.min(1, bullets.length / 3), 10, strongShare >= 0.6 && bullets.length >= 3, `${strong} of ${bullets.length} descriptions open with a clear action`), 'Open descriptions with what you did, such as "Trained", "Built" or "Reconciled".'),
+            advise(rule('Measurable results', Math.min(1, measured / measuredTarget) * 10, 10, measured >= measuredTarget, measured ? `${measured} of ${bullets.length} descriptions include a quantity or result` : 'No quantities or results found. Dates are not counted'), 'Where you know the real figure, add scale or results. Only use numbers that are accurate and that you can explain.'),
+            advise(rule('Enough detail', Math.min(1, detailed / 4) * 10, 10, detailed >= 4, `${detailed} descriptions have enough detail to understand the work`), 'Explain the task, how you did it and what changed, in at least four descriptions.'),
+        ],
+    });
+    const misspelled = [...new Set((allText.match(MISSPELLINGS) || []).map(word => word.toLowerCase()))];
+    const lengthScore = !hasSubstance ? 0 : wordCount > 1200 ? 5 : Math.min(1, wordCount / 300) * 10;
+    sections.push({
+        category: 'Length and spelling',
+        rules: [
+            advise(rule('CV length', lengthScore, 10, hasSubstance && wordCount >= 300 && wordCount <= 1200, `${wordCount} words. A typical range is 300 to 1,200`), wordCount > 1200 ? 'Shorten your CV to the most relevant work.' : 'Add more detail about your work. The CV is short.'),
+            advise(rule('Common misspellings', hasSubstance ? 5 - misspelled.length * 2 : 0, 5, hasSubstance && !misspelled.length, misspelled.length ? `Check: ${misspelled.join(', ')}` : hasSubstance ? 'None of the misspellings we check for were found' : 'Not enough text to check'), misspelled.length ? `Correct these words: ${misspelled.join(', ')}.` : 'Add more text so spelling can be checked.'),
+        ],
+    });
+    let keywordGaps;
+    if (jobDescription?.trim()) {
+        const keywords = (0, jobKeywords_1.jobKeywords)(jobDescription);
+        if (keywords.length < 3)
+            recommendations.push('Paste the full job description to compare your CV with the role.');
+        else {
+            const mentioned = (0, jobKeywords_1.keywordMatcher)(profile.lines);
+            const missing = keywords.filter(item => !mentioned(item.keyword));
+            const weigh = (items) => items.reduce((sum, item) => sum + item.weight, 0);
+            const coverage = 1 - weigh(missing) / weigh(keywords);
+            // Half the total, so a polished CV for a different job cannot look like a good match.
+            const readiness = sections.flatMap(section => section.rules).reduce((sum, item) => sum + item.maxScore, 0);
+            keywordGaps = missing.slice(0, 15).map(item => item.keyword);
+            sections.push({
+                category: 'Match to the job',
+                rules: [advise(rule('Job keywords found in your CV', Math.min(1, coverage / 0.8) * readiness, readiness, coverage >= 0.6, `${keywords.length - missing.length} of ${keywords.length} terms found${keywordGaps.length ? `. Not found: ${keywordGaps.join(', ')}` : ''}`), `The job mentions ${keywordGaps.slice(0, 8).join(', ')}. Add a term only if you genuinely have that experience.`)],
+            });
+        }
+    }
+    const rules = sections.flatMap(section => section.rules);
+    const maxScore = rules.reduce((sum, item) => sum + item.maxScore, 0);
+    let overallScore = rules.reduce((sum, item) => sum + item.score, 0);
+    const limit = wordCount < 60 ? 0.3 : wordCount < 120 ? 0.6 : 1;
+    if (overallScore > maxScore * limit) {
+        overallScore = Math.floor(maxScore * limit);
+        recommendations.unshift(`Your score is limited to ${limit * 100}% because the CV has only ${wordCount} words.`);
+    }
+    return { overallScore, maxScore, percentage: maxScore ? Math.round((overallScore / maxScore) * 100) : 0, sections, recommendations, ...(keywordGaps ? { keywordGaps } : {}) };
 }

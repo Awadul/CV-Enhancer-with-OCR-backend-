@@ -4,3 +4,4 @@ test('allows supported facts and faithful rewording',()=>{assert.equal(bad('Buil
 test('blocks unsupported quantities and leadership',()=>{assert.equal(bad('Built a task app.','Led delivery and improved performance by 40%.','Build applications.'),true);assert.equal(bad('Reduced load time by 40%.','Improved load time by 40%.','Improve load time.'),false);});
 
 test('numeric substrings cannot support a different claimed metric',()=>{assert.equal(bad('Processed 140 records.','Processed 40 records.','Process records.'),true);});
+test('a full stop does not hide an unsupported job requirement',()=>{assert.equal(bad('Built a task app.','Built a task app using PostgreSQL.','Need PostgreSQL, Docker'),true);});

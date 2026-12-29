@@ -2,7 +2,7 @@ import { bypassLocalCheckLimits } from './localCheckLimits';
 import { Request, Response, NextFunction } from 'express';
 
 /**
- * In-memory IP-based rate limiter.
+ * In-memory rate limiter, keyed by client IP or (perUser) by verified user id.
  *
  * Stores a rolling 30-day window per client IP. This is intentionally
  * ephemeral (lost on server restart) — it is a lightweight abuse deterrent
@@ -30,6 +30,8 @@ export interface RateLimitOptions {
   windowMs?: number;
   message?: string;
   localCheckBypass?: boolean;
+  /** Limit verified users by account; anonymous requests pass through. */
+  perUser?: boolean;
 }
 
 export function rateLimiter(options: RateLimitOptions = {}) {
@@ -39,27 +41,28 @@ export function rateLimiter(options: RateLimitOptions = {}) {
 
   return (req: Request, res: Response, next: NextFunction) => {
     if (options.localCheckBypass && bypassLocalCheckLimits(req)) return next();
-    // Authenticated users are NOT rate-limited here — their limit is
-    // enforced per-plan in the controller.
-    if ((req as any).userId) {
+    // By default signed-in users are skipped: their limit is enforced per plan
+    // or by a separate perUser limiter on the same route.
+    const userId = (req as any).userId as string | undefined;
+    if (Boolean(options.perUser) !== Boolean(userId)) {
       return next();
     }
 
-    const ip = getClientIp(req);
+    const key = options.perUser ? userId! : getClientIp(req);
     const now = Date.now();
-    const record = store.get(ip);
+    const record = store.get(key);
 
     if (!record || now - record.firstSeen > windowMs) {
       // Keep anonymous-network bookkeeping bounded under distributed traffic.
       if (!record && store.size >= 10_000) {
-        for (const [key, value] of store) if (now - value.firstSeen > windowMs) store.delete(key);
+        for (const [stored, value] of store) if (now - value.firstSeen > windowMs) store.delete(stored);
         if (store.size >= 10_000) {
           res.set('Retry-After', '60');
           return res.status(503).json({ message: 'Too many active requests. Please try again shortly.' });
         }
       }
       // Start a fresh window.
-      store.set(ip, { count: 1, firstSeen: now });
+      store.set(key, { count: 1, firstSeen: now });
       return next();
     }
 
@@ -73,7 +76,7 @@ export function rateLimiter(options: RateLimitOptions = {}) {
     }
 
     record.count += 1;
-    store.set(ip, record);
+    store.set(key, record);
     return next();
   };
 }

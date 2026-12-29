@@ -18,5 +18,5 @@ const storage = multer_1.default.diskStorage({
         cb(null, Date.now() + path_1.default.extname(file.originalname));
     },
 });
-const upload = (0, multer_1.default)({ storage });
+const upload = (0, multer_1.default)({ storage, limits: { fileSize: 4 * 1024 * 1024, files: 1, fields: 10, fieldSize: 60000 } });
 exports.default = upload;

@@ -37,6 +37,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.checkATS = void 0;
+const localCheckLimits_1 = require("../middleware/localCheckLimits");
 const fs_1 = __importDefault(require("fs"));
 const path_1 = __importDefault(require("path"));
 const fileController_1 = require("./fileController");
@@ -86,7 +87,7 @@ const checkATS = async (req, res) => {
         if (!cvText.trim()) {
             return res.status(400).json({ message: 'Could not extract text from the provided CV.' });
         }
-        if (userId) {
+        if (userId && !(0, localCheckLimits_1.bypassLocalCheckLimits)(req)) {
             const { data: quota, error } = await getSupabase().rpc('reserve_ats_usage', { p_user_id: userId });
             if (error || !quota || typeof quota.allowed !== 'boolean') {
                 return res.status(503).json({ message: 'Usage checks are temporarily unavailable. Please try again later.' });
@@ -95,7 +96,7 @@ const checkATS = async (req, res) => {
                 return res.status(429).json({ message: 'Your monthly ATS scan limit has been reached.' });
         }
         // 1. Rule-based check (fast) — always uses text
-        const ruleResult = (0, atsChecker_1.checkATSRules)(cvText, jobDescription);
+        const ruleResult = (0, atsChecker_1.checkATSRules)(cvText, jobDescription, cvData);
         // 2. AI-based analysis — uses structured cvData if available, else raw text
         let aiResult;
         try {

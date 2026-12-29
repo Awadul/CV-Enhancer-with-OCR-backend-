@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.rateLimiter = rateLimiter;
+const localCheckLimits_1 = require("./localCheckLimits");
 const WINDOW_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 function getClientIp(req) {
     // Express resolves forwarding only through explicitly trusted proxies.
@@ -12,17 +13,30 @@ function rateLimiter(options = {}) {
     const limit = options.limit ?? 1;
     const windowMs = options.windowMs ?? WINDOW_MS;
     return (req, res, next) => {
-        // Authenticated users are NOT rate-limited here — their limit is
-        // enforced per-plan in the controller.
-        if (req.userId) {
+        if (options.localCheckBypass && (0, localCheckLimits_1.bypassLocalCheckLimits)(req))
+            return next();
+        // By default signed-in users are skipped: their limit is enforced per plan
+        // or by a separate perUser limiter on the same route.
+        const userId = req.userId;
+        if (Boolean(options.perUser) !== Boolean(userId)) {
             return next();
         }
-        const ip = getClientIp(req);
+        const key = options.perUser ? userId : getClientIp(req);
         const now = Date.now();
-        const record = store.get(ip);
+        const record = store.get(key);
         if (!record || now - record.firstSeen > windowMs) {
+            // Keep anonymous-network bookkeeping bounded under distributed traffic.
+            if (!record && store.size >= 10000) {
+                for (const [stored, value] of store)
+                    if (now - value.firstSeen > windowMs)
+                        store.delete(stored);
+                if (store.size >= 10000) {
+                    res.set('Retry-After', '60');
+                    return res.status(503).json({ message: 'Too many active requests. Please try again shortly.' });
+                }
+            }
             // Start a fresh window.
-            store.set(ip, { count: 1, firstSeen: now });
+            store.set(key, { count: 1, firstSeen: now });
             return next();
         }
         if (record.count >= limit) {
@@ -34,7 +48,7 @@ function rateLimiter(options = {}) {
             });
         }
         record.count += 1;
-        store.set(ip, record);
+        store.set(key, record);
         return next();
     };
 }

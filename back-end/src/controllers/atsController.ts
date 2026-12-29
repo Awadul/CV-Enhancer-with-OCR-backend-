@@ -58,7 +58,7 @@ export const checkATS = async (req: Request, res: Response) => {
     }
 
     // 1. Rule-based check (fast) — always uses text
-    const ruleResult = checkATSRules(cvText, jobDescription);
+    const ruleResult = checkATSRules(cvText, jobDescription, cvData);
 
     // 2. AI-based analysis — uses structured cvData if available, else raw text
     let aiResult;
