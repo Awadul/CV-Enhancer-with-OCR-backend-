@@ -13,6 +13,7 @@ For a new project, run every file below in this order. For an existing database,
 9. `20261014_guest_tailoring.sql` — requires `user_subscriptions`. Adds the tailoring allowance for guests and members.
 10. `20261229_ai_plan_quotas.sql` — requires `20261014_ai_feature_usage.sql`. Extends the monthly AI quota to every paid tool. Run it before deploying code that reserves those features: without it they answer 503. Do not rerun that file afterwards, because that restores its narrower function; if you do, run this one again.
 11. `20261229_saved_bios_unique.sql` — requires `public.saved_bios`. Lets saving a bio replace the earlier one for the same format and tone. Without it every save fails.
+12. `20261229_published_limits.sql` — requires `20261014_legacy_usage_alignment.sql`. Enforces the published limits on saved CVs, contacts and daily job searches. Run it before deploying code that calls `reserve_job_search`: without it signed-in job search answers 503.
 
 `tests/databaseRebuild.test.mjs` builds an empty database from this list and compares the result with `tests/fixtures/schema-snapshot.json`. To compare production with the same snapshot, run `tests/fixtures/schema-snapshot.sql` there. It only reads.
 

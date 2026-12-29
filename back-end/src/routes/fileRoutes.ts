@@ -35,9 +35,10 @@ const router = Router();
 router.post('/file/upload', rateLimiter({ localCheckBypass: true, limit: 8, windowMs: 60000 }), requireAiUser, tailoringAccess.preflight, cvImportSlots, upload.single('file'), tailoringAccess.reserve, uploadFile);
 router.post('/file/parse-text', rateLimiter({ localCheckBypass: true, limit: 8, windowMs: 60000 }), requireAiUser, (req, res, next) => { if (typeof req.body?.text !== 'string' || !req.body.text.trim() || req.body.text.length > 60000) { res.status(400).json({ message: 'Provide CV text of at most 60000 characters.' }); return; } next(); }, tailoringAccess.reserve, parseText);
 router.post('/pdf/generate', rateLimiter({ limit: 6, windowMs: 60000 }), generatePDFController);
-router.post('/ats/check', optionalAuth, rateLimiter({ localCheckBypass: true, limit: 1 }), upload.single('file'), validateAiRequest, checkATS);
+// A failed check is given back, so the per-minute limit covers repeated bad uploads.
+router.post('/ats/check', optionalAuth, rateLimiter({ localCheckBypass: true, limit: 20, windowMs: 60000, message: 'Please wait a minute before checking again.' }), rateLimiter({ localCheckBypass: true, limit: 1, refundFailed: true }), upload.single('file'), validateAiRequest, checkATS);
 router.post('/jobs/remote', rateLimiter({ limit: 6, windowMs: 60000 }), remoteJobsHandler);
-router.post('/jobs/search', rateLimiter({ limit: 6, windowMs: 60000 }), searchJobsHandler);
+router.post('/jobs/search', rateLimiter({ limit: 6, windowMs: 60000 }), optionalAuth, searchJobsHandler);
 router.post('/jobs/extract', rateLimiter({ limit: 6, windowMs: 60000 }), extractFromUrlHandler);
 router.post('/cover-letter/generate', requireAiUser, validateAiRequest, requireFields('cvData', 'jobDescription', 'jobTitle'), limitAiUser, requireAiQuota('cover_letter'), generateCoverLetter);
 router.post('/resume/polish', requireAiUser, validateAiRequest, requireFields('cvData'), limitAiUser, requireAiQuota('resume_polish'), polishResume);
@@ -60,7 +61,7 @@ router.post('/linkedin/analyze', requireAiUser, limitAiUser, upload.single('file
 router.post('/ats/keyword-optimize', optionalAuth, validateAiRequest, requireFields('cvData', 'jobDescription'), rateLimiter({ localCheckBypass: true, limit: 1, message: 'You have used your free keyword scan for this month. Sign in to run more scans.' }), limitAiUser, onlyWhenSignedIn(requireAiQuota('keyword_scan')), optimizeKeywords);
 // Local text analysis only; no AI provider call.
 router.post('/keyword/density', optionalAuth, rateLimiter({ localCheckBypass: true, limit: 30, windowMs: 60000, message: 'Please wait a minute before analysing again.' }), analyzeKeywordDensity);
-router.post('/attention/analyze', optionalAuth, rateLimiter({ localCheckBypass: true, limit: 5 }), limitAiUser, analyzeAttention);
+router.post('/attention/analyze', optionalAuth, requireFields('layoutSummary'), rateLimiter({ localCheckBypass: true, limit: 5 }), limitAiUser, analyzeAttention);
 router.post('/bios/generate', requireAiUser, validateAiInput('bios'), requireAiQuota('bios'), generateBios);
 
 export default router;

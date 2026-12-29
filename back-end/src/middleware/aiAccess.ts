@@ -58,10 +58,23 @@ export function createAiAccess(getSupabase: typeof getClient = getClient) {
       return res.status(503).json({ message: 'AI usage checks are temporarily unavailable. Please try again later.' });
     }
   };
-  return { authenticate, reserveQuota };
+
+  /** Daily job searches, counted by the same service-only database lock as the AI quotas. */
+  const jobSearches = {
+    reserve: async (userId: string): Promise<{ allowed: boolean; used: number; limit: number }> => {
+      const { data, error } = await getSupabase().rpc('reserve_job_search', { p_user_id: userId });
+      if (error || !data || typeof data.allowed !== 'boolean') throw error || new Error('Invalid quota response');
+      return data;
+    },
+    release: async (userId: string) => {
+      const { error } = await getSupabase().rpc('release_job_search', { p_user_id: userId });
+      if (error) console.error('[aiAccess] could not give a job search back:', error.message);
+    },
+  };
+  return { authenticate, reserveQuota, jobSearches };
 }
 
-export const { authenticate: requireAiUser, reserveQuota: requireAiQuota } = createAiAccess();
+export const { authenticate: requireAiUser, reserveQuota: requireAiQuota, jobSearches } = createAiAccess();
 export const requireUser = requireAiUser;
 
 export function validateAiInput(feature: Feature) {

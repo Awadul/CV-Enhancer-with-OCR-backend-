@@ -118,7 +118,7 @@ router.post('/stripe/webhook', async (req: Request, res: Response) => {
     console.log(`[Webhook] Event signature verified successfully. Event ID: ${event.id}, Type: ${event.type}`);
   } catch (err: any) {
     console.error('[Webhook Error] Event signature verification failed:', err.message);
-    return res.status(400).json({ error: `Webhook Error: ${err.message}` });
+    return res.status(400).json({ error: 'Invalid Stripe signature' });
   }
 
   const sb = getSupabase();
@@ -290,7 +290,7 @@ router.post('/stripe/webhook', async (req: Request, res: Response) => {
     res.json({ received: true });
   } catch (err: any) {
     console.error('[Webhook Error] Error processing webhook event:', err.message || err);
-    res.status(500).json({ error: err.message || 'Failed to process webhook event' });
+    res.status(500).json({ error: 'Failed to process webhook event' });
   }
 });
 
