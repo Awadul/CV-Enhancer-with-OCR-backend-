@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { sendToOpenAIForSalaryInsights, sendToOpenAIForSalaryComparison } from '../utils/openaiClient';
+import { sendIfBusy } from '../utils/aiClient';
 
 export const getSalaryInsights = async (req: Request, res: Response) => {
   try {
@@ -19,6 +20,7 @@ export const getSalaryInsights = async (req: Request, res: Response) => {
     res.json(result);
   } catch (error) {
     console.error('Error getting salary insights:', error);
+    if (sendIfBusy(error, res)) return;
     res.status(500).json({ message: 'Something went wrong on our side. Please try again.' });
   }
 };
@@ -44,6 +46,7 @@ export const compareSalaries = async (req: Request, res: Response) => {
     res.json(result);
   } catch (error) {
     console.error('Error comparing salaries:', error);
+    if (sendIfBusy(error, res)) return;
     res.status(500).json({ message: 'Something went wrong on our side. Please try again.' });
   }
 };

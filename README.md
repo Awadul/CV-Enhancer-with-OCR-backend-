@@ -78,8 +78,8 @@ The API listens on `http://localhost:7000`.
 
 | Variable | Needed for |
 | --- | --- |
-| `GROQ_API_KEY`, `GEMINI_API_KEY` or `OPENAI_API_KEY` | All AI features. The first one set is used, in that order. Gemini's free tier must not receive real CVs |
-| `AI_MODEL` | Optional. Replaces the provider's default model |
+| `GROQ_API_KEY`, `GEMINI_API_KEY` or `OPENAI_API_KEY` | All AI features. Tried in that order: when one is rate limited or down, the request goes to the next one set. Gemini's free tier must not receive real CVs, so do not set a free Gemini key in production, even as a backup |
+| `AI_MODEL` | Optional. Replaces the default model of the first provider set |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Sign-in checks and quotas |
 | `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | Country job search |
 | `STRIPE_*`, `FRONTEND_ORIGIN` | Billing |

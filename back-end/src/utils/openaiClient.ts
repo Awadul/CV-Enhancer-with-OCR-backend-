@@ -1,4 +1,4 @@
-import { createAIClient, modelOptions } from './aiClient';
+import { createAIClient } from './aiClient';
 import { statedIn } from './supportedCvEdits';
 import { TAILOR_PROMPT } from './tailorPrompt';
 
@@ -8,7 +8,6 @@ export const sendToOpenAI = async (content: string) => {
 
   // Prepare all OpenAI API calls as promises
   const personalInfoPromise = openai.chat.completions.create({
-    ...modelOptions(),
     messages: [
       { role: 'system', content: `You are pdf parser. Extract all information from pdf. Copy what it says; never write new text.
 
@@ -69,7 +68,6 @@ For all other fields, if they are not mentioned, don't fill them in. Find only p
   });
 
   const experiencePromise = openai.chat.completions.create({
-    ...modelOptions(),
     messages: [
       { role: 'system', content: `Extract all the experience information from the pdf. If there is no required information, don't need fill the field. Output only JSON, no explanation.
 
@@ -93,7 +91,6 @@ For all other fields, if they are not mentioned, don't fill them in. Find only p
   });
 
   const projectPromise = openai.chat.completions.create({
-    ...modelOptions(),
     messages: [
       { role: 'system', content: `Extract all the projects information from the pdf, not work experience. If there is no information about project, fill [] in that field. Output only JSON, no explanation.
 
@@ -115,7 +112,6 @@ For all other fields, if they are not mentioned, don't fill them in. Find only p
   });
 
   const skillsPromise = openai.chat.completions.create({
-    ...modelOptions(),
     messages: [
       { role: 'system', content: `Extract all only tech-skill information from the pdf. If there is no requried information, fill [] in that field. Output only JSON, no explanation.
 
@@ -222,7 +218,6 @@ export const sendToOpenAIForATS = async (cvContent: string, jobDescription?: str
   }
 
   const response = await openai.chat.completions.create({
-    ...modelOptions(),
     messages: [
       {
         role: 'system',
@@ -281,7 +276,6 @@ export const sendToOpenAIForResumePolish = async (cvData: Record<string, unknown
   const cvJson = JSON.stringify(cvData, null, 2);
 
   const response = await openai.chat.completions.create({
-    ...modelOptions(),
     messages: [
       {
         role: 'system',
@@ -348,9 +342,8 @@ Rules:
 
 // Bullet rewriting
 export const sendToOpenAIForBullets = async (bullets: string[], jobTitle: string, company: string) => {
-  const openai = createAIClient({ timeout: 30000, maxRetries: 0 });
+  const openai = createAIClient({ timeout: 30000 });
   const response = await openai.chat.completions.create({
-    ...modelOptions(),
     response_format: { type: 'json_object' },
     messages: [
       {
@@ -377,7 +370,6 @@ export const sendToOpenAIForTrimToOnePage = async (
   const cvJson = JSON.stringify(cvData, null, 2);
 
   const response = await openai.chat.completions.create({
-    ...modelOptions(),
     messages: [
       {
         role: 'system',
@@ -485,7 +477,6 @@ Resolve each listed issue by editing the CV JSON. For every issue, make the mini
       : '';
 
   const response = await openai.chat.completions.create({
-    ...modelOptions(),
     messages: [
       {
         role: 'system',
@@ -560,7 +551,6 @@ export const sendToOpenAIForSkillGap = async (cvData: Record<string, unknown>, j
   const cvJson = JSON.stringify(cvData, null, 2);
 
   const response = await openai.chat.completions.create({
-    ...modelOptions(),
     messages: [
       {
         role: 'system',
@@ -621,7 +611,6 @@ export const sendToOpenAIForInterviewPrep = async (
   const cvJson = JSON.stringify(cvData, null, 2);
 
   const response = await openai.chat.completions.create({
-    ...modelOptions(),
     messages: [
       {
         role: 'system',
@@ -693,7 +682,6 @@ export const sendToOpenAIForSalaryInsights = async (
   const openai = createAIClient();
 
   const response = await openai.chat.completions.create({
-    ...modelOptions(),
     messages: [
       {
         role: 'system',
@@ -768,7 +756,6 @@ export const sendToOpenAIForCareerRoadmap = async (
   const cvJson = JSON.stringify(cvData, null, 2);
 
   const response = await openai.chat.completions.create({
-    ...modelOptions(),
     messages: [
       {
         role: 'system',
@@ -907,7 +894,6 @@ export const sendToOpenAIForSalaryComparison = async (
   const openai = createAIClient();
 
   const response = await openai.chat.completions.create({
-    ...modelOptions(),
     messages: [
       {
         role: 'system',
@@ -968,7 +954,6 @@ export const sendToOpenAIForInterviewSimulation = async (
   const cvJson = JSON.stringify(cvData, null, 2);
 
   const response = await openai.chat.completions.create({
-    ...modelOptions(),
     messages: [
       {
         role: 'system',
@@ -1029,7 +1014,6 @@ export const sendToOpenAIForInterviewFeedback = async (
   const openai = createAIClient();
 
   const response = await openai.chat.completions.create({
-    ...modelOptions(),
     messages: [
       {
         role: 'system',
@@ -1098,7 +1082,6 @@ export const sendToOpenAIForCoverLetter = async (
   const cvJson = JSON.stringify(cvData, null, 2);
 
   const response = await openai.chat.completions.create({
-    ...modelOptions(),
     response_format: { type: 'json_object' },
     messages: [
       {
@@ -1176,7 +1159,6 @@ export const sendToOpenAIForATSWithData = async (cvData: Record<string, unknown>
   }
 
   const response = await openai.chat.completions.create({
-    ...modelOptions(),
     messages: [
       {
         role: 'system',
@@ -1242,7 +1224,6 @@ export const sendToOpenAIForLinkedInProfile = async (profileText: string) => {
   const openai = createAIClient();
 
   const response = await openai.chat.completions.create({
-    ...modelOptions(),
     messages: [
       {
         role: 'system',
@@ -1323,11 +1304,10 @@ export const sendToOpenAIForCVTailor = async (
   jobDescription: string,
   jobTitle: string
 ) => {
-  const openai = createAIClient({ timeout: 60000, maxRetries: 0 });
+  const openai = createAIClient({ timeout: 60000 });
   const cvJson = JSON.stringify(cvData, null, 2);
 
   const response = await openai.chat.completions.create({
-    ...modelOptions(),
     response_format: { type: 'json_object' },
     messages: [
       {
@@ -1364,7 +1344,6 @@ export const sendToOpenAIForKeywordOptimization = async (
   const cvJson = JSON.stringify(cvData, null, 2);
 
   const response = await openai.chat.completions.create({
-    ...modelOptions(),
     messages: [
       {
         role: 'system',
@@ -1489,7 +1468,6 @@ export const sendToOpenAIForAttention = async (
   const cvJson = JSON.stringify(cvData, null, 2);
 
   const response = await openai.chat.completions.create({
-    ...modelOptions(),
     messages: [
       {
         role: 'system',
@@ -1619,7 +1597,6 @@ export const sendToOpenAIForBioGenerator = async (
   const tonesJson = JSON.stringify(tones);
 
   const response = await openai.chat.completions.create({
-    ...modelOptions(),
     response_format: { type: 'json_object' },
     messages: [
       {

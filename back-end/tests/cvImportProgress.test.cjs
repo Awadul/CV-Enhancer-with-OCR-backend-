@@ -34,3 +34,9 @@ test('immediate import accepts no role and returns original CV without tailoring
  const f=await fixture(async()=>'Original CV text for a React developer',async(_text,title,description)=>{assert.equal(title,'');assert.equal(description,'');return {cvData:{summary:'Original CV'},summary:'Unwanted rewrite',suggestions:[{section:'projects',field:'description',itemIndex:0,itemLabel:'App',current:'Original',improved:'Rewrite',reason:'Test'}]};},true);
  try{const response=await fetch(f.url,{method:'POST',headers:{Accept:'application/x-ndjson'}});const events=(await response.text()).trim().split('\n').map(JSON.parse);const body=events.at(-1).body;assert.equal(body.cvData.summary,'Original CV');assert.equal(body.summary,'');assert.deepEqual(body.suggestions,[]);assert.ok(events.some(e=>e.stage==='Extracting your CV details'));}finally{await f.close();}
 });
+
+test('a busy AI service is reported as busy, not as an unreadable CV',async()=>{
+ const {AIBusyError}=require('../dist/utils/aiClient.js');
+ const f=await fixture(async()=>'text',async()=>{throw new AIBusyError();});
+ try{const response=await fetch(f.url,{method:'POST'});assert.equal(response.status,503);assert.match((await response.json()).message,/busy right now.*draft is unchanged/);}finally{await f.close();}
+});

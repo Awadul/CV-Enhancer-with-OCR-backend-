@@ -11,6 +11,7 @@ import mammoth from 'mammoth';
 import { fromPath as pdf2picFromPath } from 'pdf2pic';
 import Tesseract from 'tesseract.js';
 import { PDFDocument, PDFDict, PDFName, PDFString, PDFHexString } from 'pdf-lib';
+import { sendIfBusy } from '../utils/aiClient';
 // Create uploads directory if it doesn't exist
 const uploadsDir = path.join(__dirname, '../../uploads');
 if (!fs.existsSync(uploadsDir)) {
@@ -255,6 +256,7 @@ export const uploadFile = async (req: Request, res: Response) => {
     
   } catch (error) {
     console.error('Error processing file:', error);
+    if (sendIfBusy(error, res)) return;
     res.status(500).json({ message: 'Something went wrong on our side. Please try again.' });
   } finally {
     // Final cleanup - ensure file is deleted even if there was an error
@@ -287,6 +289,7 @@ export const parseText = async (req: Request, res: Response) => {
     res.json(result);
   } catch (error) {
     console.error('Error parsing text:', error);
+    if (sendIfBusy(error, res)) return;
     res.status(500).json({ message: 'Something went wrong on our side. Please try again.' });
   }
 };
