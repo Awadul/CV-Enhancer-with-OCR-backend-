@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import type { Browser } from 'puppeteer';
 import { launchPdfBrowser } from '../utils/pdfBrowser';
+import { reportError } from '../utils/errorReports';
 
 let pdfGenerationInProgress = false;
 
@@ -123,12 +124,12 @@ export const generatePDFController = async (req: Request, res: Response) => {
     res.setHeader('Content-Disposition', 'attachment; filename=cv.pdf');
     res.send(binaryBuffer);
   } catch (error: any) {
-    console.error('PDF generation failed');
+    reportError('PDF generation failed', error);
     res.status(500).json({ message: 'PDF generation failed. Please retry shortly; your CV is unchanged.' });
   } finally {
     if (browser) {
       await browser.close().catch((closeError) => {
-        console.error('Error closing PDF browser:', closeError);
+        reportError('Error closing PDF browser', closeError);
       });
     }
     if (ownsGenerationSlot) {

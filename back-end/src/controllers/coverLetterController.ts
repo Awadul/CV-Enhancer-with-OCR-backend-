@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { sendToOpenAIForCoverLetter } from '../utils/openaiClient';
 import { sendIfBusy } from '../utils/aiClient';
+import { reportError } from '../utils/errorReports';
 
 export const generateCoverLetter = async (req: Request, res: Response) => {
   try {
@@ -25,7 +26,7 @@ export const generateCoverLetter = async (req: Request, res: Response) => {
 
     res.json({ variants });
   } catch (error) {
-    console.error('Error generating cover letter:', error);
+    reportError('Error generating cover letter', error);
     if (sendIfBusy(error, res)) return;
     res.status(500).json({ message: 'Something went wrong on our side. Please try again.' });
   }

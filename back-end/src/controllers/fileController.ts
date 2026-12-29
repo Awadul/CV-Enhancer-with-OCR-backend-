@@ -12,6 +12,7 @@ import { fromPath as pdf2picFromPath } from 'pdf2pic';
 import Tesseract from 'tesseract.js';
 import { PDFDocument, PDFDict, PDFName, PDFString, PDFHexString } from 'pdf-lib';
 import { sendIfBusy } from '../utils/aiClient';
+import { reportError } from '../utils/errorReports';
 // Create uploads directory if it doesn't exist
 const uploadsDir = path.join(__dirname, '../../uploads');
 if (!fs.existsSync(uploadsDir)) {
@@ -197,7 +198,7 @@ export async function extractContentAndLinks(filePath: string, extension: string
       links: extractedLinks
     };
   } catch (error) {
-    console.error('Error extracting content and links:', error);
+    reportError('Error extracting content and links', error);
     return {
       content: [],
       links: []
@@ -231,7 +232,7 @@ export const uploadFile = async (req: Request, res: Response) => {
         console.log("Uploaded file cleaned up successfully");
         filePath = null; // Mark as cleaned up
       } catch (unlinkErr) {
-        console.error('Error deleting uploaded file:', unlinkErr);
+        reportError('Error deleting uploaded file', unlinkErr);
       }
     }
     
@@ -255,7 +256,7 @@ export const uploadFile = async (req: Request, res: Response) => {
     res.json(result);
     
   } catch (error) {
-    console.error('Error processing file:', error);
+    reportError('Error processing file', error);
     if (sendIfBusy(error, res)) return;
     res.status(500).json({ message: 'Something went wrong on our side. Please try again.' });
   } finally {
@@ -265,7 +266,7 @@ export const uploadFile = async (req: Request, res: Response) => {
         fs.unlinkSync(filePath);
         console.log("Final cleanup: Uploaded file removed");
       } catch (unlinkErr) {
-        console.error('Error in final cleanup deleting uploaded file:', unlinkErr);
+        reportError('Error in final cleanup deleting uploaded file', unlinkErr);
       }
     }
   }
@@ -288,7 +289,7 @@ export const parseText = async (req: Request, res: Response) => {
     
     res.json(result);
   } catch (error) {
-    console.error('Error parsing text:', error);
+    reportError('Error parsing text', error);
     if (sendIfBusy(error, res)) return;
     res.status(500).json({ message: 'Something went wrong on our side. Please try again.' });
   }

@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { sendToOpenAIForBioGenerator } from '../utils/openaiClient';
 import { sendIfBusy } from '../utils/aiClient';
+import { reportError } from '../utils/errorReports';
 
 export const generateBios = async (req: Request, res: Response) => {
   try {
@@ -19,7 +20,7 @@ export const generateBios = async (req: Request, res: Response) => {
 
     res.json({ bios });
   } catch (error) {
-    console.error('Error generating bios:', error);
+    reportError('Error generating bios', error);
     if (sendIfBusy(error, res)) return;
     res.status(500).json({ message: 'Something went wrong on our side. Please try again.' });
   }

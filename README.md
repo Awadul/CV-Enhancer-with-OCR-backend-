@@ -58,6 +58,7 @@ Routes are served under `/api` and, for older clients, at the root.
 | Jobs | `POST /jobs/search`, `/jobs/remote`, `/jobs/extract` | Public, rate limited |
 | Export | `POST /pdf/generate` | Public, rate limited, one render at a time |
 | Reviews and account | `/reviews/*`, `/support/requests`, `/account`, `/account/export` | See [`trustRoutes.ts`](back-end/src/routes/trustRoutes.ts) |
+| Errors | `POST /client-errors` | Public, 20 a minute. The browser reports its own failures here |
 | Health | `GET /health`, `/health/ready` | Public. `/health` shows the process is up and which commit runs; `/health/ready` also checks the database |
 | Billing | `/stripe/*` | See [`stripeRoutes.ts`](back-end/src/routes/stripeRoutes.ts) |
 
@@ -101,6 +102,15 @@ This type-checks the code and runs every suite. It needs no credentials or hoste
 
 `tests/aiRoutes.test.cjs` lists every route as sign-in required or deliberately public. Adding a route without classifying it fails the build.
 
+## Find out what failed
+
+```sh
+npm run errors            # everything recorded, repeats grouped
+npm run errors -- 24 -v   # the last 24 hours, with code locations
+```
+
+Failed requests, crashes, unreadable AI replies and failures in the browser are recorded in `logs/`, up to about 2 MB each for the API and the browser. The browser also reports database requests that fail, because CVs are saved straight from the browser to Supabase. Quoted text, addresses, links and keys are removed before anything is written, and the person and IP address are never recorded. See `src/utils/errorReports.ts`.
+
 ## Deploy
 
 ```sh
@@ -116,6 +126,7 @@ The build compiles TypeScript and installs Chrome inside the project directory s
 - The CV readiness score is a rule-based checklist, not the score of any real applicant tracking system. Its keyword extraction is a heuristic and supports English only.
 - IP and account rate limits are held in memory. They reset on restart and are not shared between instances. Database quotas are not affected.
 - PDF export handles one render at a time per process and asks clients to retry when busy.
+- Error records are kept in a local file. They are lost when a host replaces its disk on deploy, and nothing sends an alert.
 - OCR applies only when a PDF has no extractable text, and is not used by the guest import.
 
 ## Contributors

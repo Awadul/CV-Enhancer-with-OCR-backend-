@@ -6,6 +6,7 @@ import { extractContentAndLinks } from './fileController';
 import { checkATSRules, cvDataToText } from '../utils/atsChecker';
 import { sendToOpenAIForATSWithData } from '../utils/openaiClient';
 import { createClient } from '@supabase/supabase-js';
+import { reportError } from '../utils/errorReports';
 
 let supabase: any = null;
 function getSupabase() {
@@ -70,7 +71,7 @@ export const checkATS = async (req: Request, res: Response) => {
         aiResult = await sendToOpenAIForATS(cvText, jobDescription);
       }
     } catch (aiErr) {
-      console.error('AI ATS analysis failed, returning rule results only:', aiErr);
+      reportError('AI ATS analysis failed, returning rule results only', aiErr);
       aiResult = null;
     }
 
@@ -79,7 +80,7 @@ export const checkATS = async (req: Request, res: Response) => {
       aiAnalysis: aiResult,
     });
   } catch (error) {
-    console.error('Error in ATS check:', error);
+    reportError('Error in ATS check', error);
     res.status(500).json({ message: 'Something went wrong on our side. Please try again.' });
   }
 };

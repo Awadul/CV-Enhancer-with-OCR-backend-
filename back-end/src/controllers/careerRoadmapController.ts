@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { sendToOpenAIForCareerRoadmap } from '../utils/openaiClient';
 import { sendIfBusy } from '../utils/aiClient';
+import { reportError } from '../utils/errorReports';
 
 export const generateCareerRoadmap = async (req: Request, res: Response) => {
   try {
@@ -22,7 +23,7 @@ export const generateCareerRoadmap = async (req: Request, res: Response) => {
 
     res.json(result);
   } catch (error) {
-    console.error('Error generating career roadmap:', error);
+    reportError('Error generating career roadmap', error);
     if (sendIfBusy(error, res)) return;
     res.status(500).json({ message: 'Something went wrong on our side. Please try again.' });
   }

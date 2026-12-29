@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { sendToOpenAIForInterviewSimulation, sendToOpenAIForInterviewFeedback } from '../utils/openaiClient';
 import { sendIfBusy } from '../utils/aiClient';
+import { reportError } from '../utils/errorReports';
 
 export const startSimulation = async (req: Request, res: Response) => {
   try {
@@ -24,7 +25,7 @@ export const startSimulation = async (req: Request, res: Response) => {
 
     res.json(result);
   } catch (error) {
-    console.error('Error starting simulation:', error);
+    reportError('Error starting simulation', error);
     if (sendIfBusy(error, res)) return;
     res.status(500).json({ message: 'Something went wrong on our side. Please try again.' });
   }
@@ -50,7 +51,7 @@ export const getFeedback = async (req: Request, res: Response) => {
 
     res.json(result);
   } catch (error) {
-    console.error('Error getting feedback:', error);
+    reportError('Error getting feedback', error);
     if (sendIfBusy(error, res)) return;
     res.status(500).json({ message: 'Something went wrong on our side. Please try again.' });
   }

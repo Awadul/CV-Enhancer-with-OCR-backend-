@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import crypto from 'crypto';
 import { sendToOpenAIForAttention } from '../utils/openaiClient';
 import { sendIfBusy } from '../utils/aiClient';
+import { reportError } from '../utils/errorReports';
 
 interface CacheEntry {
   data: unknown;
@@ -39,7 +40,7 @@ export const analyzeAttention = async (req: Request, res: Response) => {
 
     res.json(result);
   } catch (error) {
-    console.error('Error generating attention analysis:', error);
+    reportError('Error generating attention analysis', error);
     if (sendIfBusy(error, res)) return;
     res.status(500).json({ message: 'Something went wrong on our side. Please try again.' });
   }

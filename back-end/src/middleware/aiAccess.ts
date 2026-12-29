@@ -2,6 +2,7 @@ import { bypassLocalCheckLimits } from './localCheckLimits';
 import { Request, Response, NextFunction } from 'express';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { AiFeature } from '../utils/aiPlanLimits';
+import { reportError } from '../utils/errorReports';
 
 /** Features whose whole request body is checked by validateAiInput. */
 type Feature = 'bios' | 'ats_fix' | 'resume_trim';
@@ -30,7 +31,7 @@ export function createAiAccess(getSupabase: typeof getClient = getClient) {
       req.userEmail = data.user.email;
       return next();
     } catch (error) {
-      console.error('[aiAccess] authentication unavailable:', error);
+      reportError('[aiAccess] authentication unavailable', error);
       return res.status(503).json({ message: 'Unable to verify your session. Please try again later.' });
     }
   };
@@ -53,7 +54,7 @@ export function createAiAccess(getSupabase: typeof getClient = getClient) {
       }
       return next();
     } catch (error) {
-      console.error('[aiAccess] quota reservation unavailable:', error);
+      reportError('[aiAccess] quota reservation unavailable', error);
       // Fail closed: never run a billable call when quota enforcement is unavailable.
       return res.status(503).json({ message: 'AI usage checks are temporarily unavailable. Please try again later.' });
     }
@@ -68,7 +69,7 @@ export function createAiAccess(getSupabase: typeof getClient = getClient) {
     },
     release: async (userId: string) => {
       const { error } = await getSupabase().rpc('release_job_search', { p_user_id: userId });
-      if (error) console.error('[aiAccess] could not give a job search back:', error.message);
+      if (error) reportError('[aiAccess] could not give a job search back', error);
     },
   };
   return { authenticate, reserveQuota, jobSearches };

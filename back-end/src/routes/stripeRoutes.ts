@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import { Router, Request, Response } from 'express';
 import { AccessRequest, requireUser } from '../middleware/aiAccess';
 import { billingUser, billingOrigin, checkoutPolicy, BillingPolicyError } from '../utils/billingPolicy';
+import { reportError } from '../utils/errorReports';
 
 
 let stripe: Stripe | null = null;
@@ -70,8 +71,8 @@ router.post('/stripe/create-checkout', requireUser, async (req: AccessRequest, r
     });
     res.json({ url: session.url });
   } catch (error) {
-    console.error('Stripe checkout failed:', error);
     const policy = error instanceof BillingPolicyError;
+    if (!policy || error.status >= 500) reportError('Stripe checkout failed', error);
     res.status(policy ? error.status : 503).json({ error: policy ? error.message : 'Billing is temporarily unavailable.' });
   }
 });
@@ -89,8 +90,8 @@ router.post('/stripe/customer-portal', requireUser, async (req: AccessRequest, r
     });
     res.json({ url: session.url });
   } catch (error) {
-    console.error('Stripe portal failed:', error);
     const policy = error instanceof BillingPolicyError;
+    if (!policy || error.status >= 500) reportError('Stripe portal failed', error);
     res.status(policy ? error.status : 503).json({ error: policy ? error.message : 'Billing is temporarily unavailable.' });
   }
 });
@@ -103,12 +104,12 @@ router.post('/stripe/webhook', async (req: Request, res: Response) => {
   console.log(`[Webhook] Received Stripe webhook event notification. Target Supabase URL: ${process.env.SUPABASE_URL}`);
 
   if (!webhookSecret) {
-    console.error('[Webhook Error] STRIPE_WEBHOOK_SECRET is not configured on the server.');
+    reportError('[Webhook Error] STRIPE_WEBHOOK_SECRET is not configured', undefined);
     return res.status(500).json({ error: 'Webhook secret not configured' });
   }
 
   if (!sig) {
-    console.error('[Webhook Error] stripe-signature header is missing in request.');
+    console.warn('[Webhook] stripe-signature header is missing in request.');
     return res.status(400).json({ error: 'Stripe signature is missing' });
   }
 
@@ -117,7 +118,7 @@ router.post('/stripe/webhook', async (req: Request, res: Response) => {
     event = getStripe().webhooks.constructEvent(req.body, sig, webhookSecret);
     console.log(`[Webhook] Event signature verified successfully. Event ID: ${event.id}, Type: ${event.type}`);
   } catch (err: any) {
-    console.error('[Webhook Error] Event signature verification failed:', err.message);
+    reportError('[Webhook Error] Event signature verification failed', err);
     return res.status(400).json({ error: 'Invalid Stripe signature' });
   }
 
@@ -289,7 +290,7 @@ router.post('/stripe/webhook', async (req: Request, res: Response) => {
 
     res.json({ received: true });
   } catch (err: any) {
-    console.error('[Webhook Error] Error processing webhook event:', err.message || err);
+    reportError('[Webhook Error] Error processing webhook event', err);
     res.status(500).json({ error: 'Failed to process webhook event' });
   }
 });

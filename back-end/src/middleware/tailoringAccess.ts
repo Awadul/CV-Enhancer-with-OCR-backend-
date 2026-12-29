@@ -3,6 +3,7 @@ import { Request, Response, NextFunction } from 'express';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { createHmac } from 'crypto';
 import { isIP } from 'net';
+import { reportError } from '../utils/errorReports';
 
 let client: SupabaseClient | undefined;
 function getClient(): SupabaseClient {
@@ -65,7 +66,8 @@ export function createTailoringAccess(getSupabase: typeof getClient = getClient,
         return res.status(429).json({ code: userId ? 'TAILORING_LIMIT' : 'AUTH_REQUIRED', message: userId ? 'Your tailoring allowance has been used. You can still edit your CV; try again after the reset.' : 'You have used the four daily guest tailorings for this network. Sign in or create an account to continue.', ...data });
       }
       next();
-    } catch {
+    } catch (error) {
+      reportError('Tailoring usage check failed', error);
       // Do not expose credentials, raw IPs, CV content or provider errors.
       return res.status(503).json({ code: 'QUOTA_UNAVAILABLE', message: 'Tailoring usage checks are unavailable. Your CV can still be edited; please try again later.' });
     }
