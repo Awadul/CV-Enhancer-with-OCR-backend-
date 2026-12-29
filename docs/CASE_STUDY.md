@@ -16,7 +16,7 @@ Ask a language model to improve a CV and it will often add things the person nev
 
 ## Does the check work?
 
-I built a set of 30 fictional CV and job pairs with 120 labelled edits: half honest rewording, half invented.
+The check is measured on 30 fictional CV and job pairs with 120 labelled edits: half honest rewording, half invented.
 
 | | Earlier check | Current check |
 |---|---|---|
@@ -34,12 +34,16 @@ These numbers are optimistic: the check, the cases and the labels have the same 
 - **Migrations tested on real PostgreSQL.** Tests run the SQL in a disposable in-process database and try to break it as an anonymous visitor, another user and the account owner.
 - **Loading only what a page needs.** The first-load script went from about 1,080 kB to 283 kB before compression, and the homepage photo from 11.7 MB to 165 kB.
 
-## What I would do next
+## What comes next
 
 - Run the evaluation on real model output and have a second person label it.
-- Replace the hosting that puts the API to sleep. I measured one first request at 34 seconds.
+- Replace the hosting that puts the API to sleep. One first request was measured at 34 seconds.
 - Split up the signed-in workspace, which is still one 1.3 MB script.
 
 ## Stack
 
 React, TypeScript, Vite and Tailwind on Vercel. Express and TypeScript, OpenAI, Supabase (PostgreSQL and authentication) and Stripe.
+
+## Credits
+
+Built by Muhammad Awais Abdullah and [Nafeel](https://github.com/Nafeel-AC). The commit history in both repositories shows who wrote what. Recent work, including the evaluation, was done with Claude Code.
