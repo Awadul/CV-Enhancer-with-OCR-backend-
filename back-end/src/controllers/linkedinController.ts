@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { extractContentAndLinks } from './fileController';
 import { sendToOpenAIForLinkedInProfile } from '../utils/openaiClient';
+import { sendIfBusy } from '../utils/aiClient';
 
 export const analyzeLinkedInProfile = async (req: Request, res: Response) => {
   try {
@@ -32,6 +33,7 @@ export const analyzeLinkedInProfile = async (req: Request, res: Response) => {
     res.json(result);
   } catch (error) {
     console.error('Error analyzing LinkedIn profile:', error);
+    if (sendIfBusy(error, res)) return;
     res.status(500).json({ message: 'Something went wrong on our side. Please try again.' });
   }
 };

@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { sendToOpenAIForBullets } from '../utils/openaiClient';
 import { unsupportedEdit } from '../utils/supportedCvEdits';
+import { sendIfBusy } from '../utils/aiClient';
 
 export function createBulletController(generate = sendToOpenAIForBullets) {
   return async (req: Request, res: Response) => {
@@ -22,6 +23,7 @@ export function createBulletController(generate = sendToOpenAIForBullets) {
       return res.json({ bullets: [...new Set(suggestions)].slice(0, 5) });
     } catch (error) {
       console.error('Bullet generation failed:', error);
+      if (sendIfBusy(error, res)) return;
       return res.status(502).json({ message: 'Suggestions are unavailable right now. Your CV is unchanged; please try again.' });
     }
   };
