@@ -63,6 +63,13 @@ const HELPED = /\b(?:helped|helping|assist|supported|supporting|contribut|involv
 /** One line only: "Helped enter orders" must not become "Entered orders". */
 export const overstatesRole = (line: string, proposed: string) => HELPED.test(line) && !HELPED.test(proposed);
 
+/** Whether a one-line suggestion is worth showing: it changes something and keeps every figure. */
+export const worthwhileEdit = (line: string, proposed: string) => {
+  const kept = new Set(numbersIn(proposed));
+  const wording = (value: string) => plain(value.replace(/\b(?:an?|the)\b/gi, ' '));
+  return wording(line) !== wording(proposed) && numbersIn(line).every(number => kept.has(number));
+};
+
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 function dateKey(value: unknown): string | null {
   const date = text(value).toLowerCase();

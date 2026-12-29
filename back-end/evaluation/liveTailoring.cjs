@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { sendToOpenAIForCVTailor } = require('../dist/utils/openaiClient.js');
 const { aiModel } = require('../dist/utils/aiClient.js');
-const { overstatesRole, unsupportedEdit } = require('../dist/utils/supportedCvEdits.js');
+const { overstatesRole, unsupportedEdit, worthwhileEdit } = require('../dist/utils/supportedCvEdits.js');
 require('dotenv').config({ path: path.join(__dirname, '../.env') });
 
 const args = process.argv.slice(2);
@@ -26,7 +26,7 @@ async function main() {
       const result = await sendToOpenAIForCVTailor(cv, item.jobDescription, item.job);
       const edits = (Array.isArray(result?.suggestions) ? result.suggestions : [])
         .filter(entry => entry?.section === 'experience' && typeof entry.improved === 'string')
-        .map(entry => ({ improved: entry.improved, matchesCV: entry.current === item.source, withheld: overstatesRole(item.source, entry.improved) || unsupportedEdit(item.source, entry.improved, item.jobDescription) }));
+        .map(entry => ({ improved: entry.improved, matchesCV: entry.current === item.source, withheld: !worthwhileEdit(item.source, entry.improved) || overstatesRole(item.source, entry.improved) || unsupportedEdit(item.source, entry.improved, item.jobDescription) }));
       rows.push({ id: item.id, ms: Date.now() - started, edits });
     } catch (error) {
       rows.push({ id: item.id, ms: Date.now() - started, failed: error.message, edits: [] });

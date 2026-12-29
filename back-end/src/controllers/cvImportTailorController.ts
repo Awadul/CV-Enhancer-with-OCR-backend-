@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { createAIClient, modelOptions } from '../utils/aiClient';
-import { overstatesRole, unsupportedEdit } from '../utils/supportedCvEdits';
+import { overstatesRole, unsupportedEdit, worthwhileEdit } from '../utils/supportedCvEdits';
 import { BULLET_RULES } from '../utils/tailorPrompt';
 import { extractImportText, normalizeImportedCV } from '../utils/cvImport';
 
@@ -32,7 +32,7 @@ return async (req: Request,res: Response) => {
     const result = await generate(text,req.body.jobTitle,req.body.jobDescription,abort.signal);
     progress(75, 'Checking extracted details');
     const cvData = normalizeImportedCV(result.cvData);
-    const suggestions = req.path === '/cv/import' ? [] : (Array.isArray(result.suggestions) ? result.suggestions : []).slice(0,8).filter((v:any) => v && ['experience','projects'].includes(v.section) && ['description','summary'].includes(v.field) && Number.isInteger(v.itemIndex) && v.itemIndex>=0 && ['itemLabel','current','improved','reason'].every(key=>typeof v[key]==='string' && v[key].length<=6000) && !overstatesRole(v.current,v.improved) && !unsupportedEdit(v.current,v.improved,req.body.jobDescription || ''));
+    const suggestions = req.path === '/cv/import' ? [] : (Array.isArray(result.suggestions) ? result.suggestions : []).slice(0,8).filter((v:any) => v && ['experience','projects'].includes(v.section) && ['description','summary'].includes(v.field) && Number.isInteger(v.itemIndex) && v.itemIndex>=0 && ['itemLabel','current','improved','reason'].every(key=>typeof v[key]==='string' && v[key].length<=6000) && worthwhileEdit(v.current,v.improved) && !overstatesRole(v.current,v.improved) && !unsupportedEdit(v.current,v.improved,req.body.jobDescription || ''));
     const body = {cvData,summary:req.path === '/cv/import' ? '' : typeof result.summary==='string' && !unsupportedEdit(JSON.stringify(cvData),result.summary,req.body.jobDescription || '') ? result.summary.slice(0,6000) : '',suggestions,allowance:res.locals.tailoringAllowance};
     if (!res.destroyed) {
       if (streaming) { event({ type: 'result', body }); res.end(); }

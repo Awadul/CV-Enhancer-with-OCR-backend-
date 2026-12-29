@@ -4,6 +4,7 @@ export const BULLET_RULES = `How to edit a bullet:
 - Start with a plain, accurate verb for what was done: wrote, built, moved, added, gave, took, entered, counted, helped, met.
 - Cut padding such as "was responsible for", "duties included", "worked on", "various", "tasks such as".
 - Put the fact this job cares about most near the start.
+- Keep every result and its figures. They are the strongest part of a CV.
 - Keep every number, name, tool, person, place and frequency, spelled the same way.
 - Keep the level of involvement. "Helped with entering orders" becomes "Helped enter orders", never "Entered orders", and never led, managed, mentored or conducted.
 

@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { overstatesRole, supportedCvEdits, unsupportedEdit } = require('../dist/utils/supportedCvEdits.js');
+const { overstatesRole, supportedCvEdits, unsupportedEdit, worthwhileEdit } = require('../dist/utils/supportedCvEdits.js');
 const { createFixATSController } = require('../dist/controllers/fixATSController.js');
 
 const cv = () => ({
@@ -56,6 +56,12 @@ test('an invented purpose and a bigger role are recognised', () => {
   assert.equal(overstatesRole('Helped with entering orders', 'Helped enter orders'), false);
   assert.equal(overstatesRole('Was responsible for the rota', 'Wrote the rota'), false);
   assert.equal(overstatesRole('Gave customer support by phone', 'Answered customer calls'), false);
+});
+test('suggestions that lose a figure or change nothing are not worth showing', () => {
+  assert.equal(worthwhileEdit('Reduced load time from 9 seconds to 2 seconds by indexing tables', 'Indexed tables for reports'), false);
+  assert.equal(worthwhileEdit('Wrote tests for billing', 'Wrote tests for billing.'), false);
+  assert.equal(worthwhileEdit('Helped move the site to TypeScript', 'Helped move site to TypeScript'), false);
+  assert.equal(worthwhileEdit('Was responsible for the rota for 12 staff', 'Wrote the rota for 12 staff'), true);
 });
 test('phone numbers and dates do not support a claimed quantity', () => {
   for (const summary of ['Developer with 2020 projects built with React.', 'Developer who served 555 users with React.', 'Developer with five years building React tools.']) assert.equal(run(after => { after.summary = summary; }).fixedCvData.summary, cv().summary, summary);
