@@ -15,7 +15,7 @@ flowchart LR
   B[React app on Vercel] -->|Auth and user-owned rows, RLS| S[(Supabase Postgres)]
   B --> A[Express API]
   A -->|Verify session, reserve quota| S
-  A --> O[OpenAI gpt-4o]
+  A --> O[Groq, Gemini or OpenAI]
   A --> C[Headless Chrome, PDF]
   A --> J[Adzuna and Remotive jobs]
   A <-->|Checkout and signed webhooks| T[Stripe]
@@ -78,7 +78,8 @@ The API listens on `http://localhost:7000`.
 
 | Variable | Needed for |
 | --- | --- |
-| `OPENAI_API_KEY` | All AI features |
+| `GROQ_API_KEY`, `GEMINI_API_KEY` or `OPENAI_API_KEY` | All AI features. The first one set is used, in that order. Gemini's free tier must not receive real CVs |
+| `AI_MODEL` | Optional. Replaces the provider's default model |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Sign-in checks and quotas |
 | `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | Country job search |
 | `STRIPE_*`, `FRONTEND_ORIGIN` | Billing |
@@ -107,7 +108,7 @@ npm run build
 npm start
 ```
 
-The build compiles TypeScript and installs Chrome inside the project directory so it survives into the runtime image. Apply database migrations before deploying code that depends on them.
+The build compiles TypeScript and installs Chrome inside the project directory so it survives into the runtime image. `dist/` is not in the repository; `npm install` also compiles it, so a deploy that only installs still works. Apply database migrations before deploying code that depends on them.
 
 ## Known limitations
 

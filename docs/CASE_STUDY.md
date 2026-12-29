@@ -42,7 +42,7 @@ These numbers are optimistic: the check, the cases and the labels have the same 
 
 ## Stack
 
-React, TypeScript, Vite and Tailwind on Vercel. Express and TypeScript, OpenAI, Supabase (PostgreSQL and authentication) and Stripe.
+React, TypeScript, Vite and Tailwind on Vercel. Express and TypeScript, Groq (Gemini and OpenAI also work), Supabase (PostgreSQL and authentication) and Stripe.
 
 ## Credits
 

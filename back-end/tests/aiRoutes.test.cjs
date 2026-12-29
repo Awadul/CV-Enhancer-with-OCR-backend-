@@ -5,7 +5,7 @@ const path = require('node:path');
 const express = require('express');
 
 // No credentials: any route that got past its guards could not reach a provider.
-for (const key of ['OPENAI_API_KEY', 'SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY']) delete process.env[key];
+for (const key of ['OPENAI_API_KEY', 'GROQ_API_KEY', 'GEMINI_API_KEY', 'SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY']) delete process.env[key];
 process.env.NODE_ENV = 'test';
 const router = require('../dist/routes/fileRoutes.js').default;
 const { validateAiRequest, limitAiUser, requireFields, requireProfile, onlyWhenSignedIn, AI_BURST_LIMIT } = require('../dist/middleware/aiRequest.js');

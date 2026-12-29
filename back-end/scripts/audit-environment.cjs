@@ -12,9 +12,9 @@ const frontendUrl=urlInfo(frontend.VITE_SUPABASE_URL),backendUrl=urlInfo(backend
 const output = {
  frontendVariableNames:Object.keys(frontend).sort(),backendVariableNames:Object.keys(backend).sort(),
  supabase:{frontendConfigured:!!frontendUrl,backendConfigured:!!backendUrl,sameProject:!!frontendUrl&&frontendUrl.origin===backendUrl?.origin,frontendProjectFingerprint:fingerprint(frontendUrl?.hostname),backendProjectFingerprint:fingerprint(backendUrl?.hostname),frontendKey:jwtInfo(frontend.VITE_SUPABASE_ANON_KEY||''),backendKey:jwtInfo(backend.SUPABASE_SERVICE_ROLE_KEY||'')},
- browserHasServerNamedSecrets:Object.keys(frontend).filter(k=>/^VITE_/.test(k)&&/SERVICE_ROLE|SECRET_KEY|OPENAI_API_KEY|DATABASE_PASSWORD/.test(k)),
+ browserHasServerNamedSecrets:Object.keys(frontend).filter(k=>/^VITE_/.test(k)&&/SERVICE_ROLE|SECRET_KEY|OPENAI_API_KEY|GEMINI_API_KEY|GROQ_API_KEY|DATABASE_PASSWORD/.test(k)),
  frontendApiOrigin:urlInfo(frontend.VITE_API_BASE_URL)?.origin||null,
- backendCapabilities:Object.fromEntries(['OPENAI_API_KEY','SUPABASE_SERVICE_ROLE_KEY','STRIPE_SECRET_KEY','STRIPE_WEBHOOK_SECRET','ADZUNA_APP_ID','ADZUNA_APP_KEY'].map(k=>[k,!!backend[k]])),
+ backendCapabilities:Object.fromEntries(['GROQ_API_KEY','GEMINI_API_KEY','OPENAI_API_KEY','SUPABASE_SERVICE_ROLE_KEY','STRIPE_SECRET_KEY','STRIPE_WEBHOOK_SECRET','ADZUNA_APP_ID','ADZUNA_APP_KEY'].map(k=>[k,!!backend[k]])),
  stripeMode:backend.STRIPE_SECRET_KEY?.startsWith('sk_test_')?'test':backend.STRIPE_SECRET_KEY?.startsWith('sk_live_')?'live':'unclassified',
  explicitlyNamedStagingKeys:[...Object.keys(frontend),...Object.keys(backend)].filter(k=>/STAGING/.test(k)),
 };

@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { supportedCvEdits, unsupportedEdit } = require('../dist/utils/supportedCvEdits.js');
+const { overstatesRole, supportedCvEdits, unsupportedEdit, worthwhileEdit } = require('../dist/utils/supportedCvEdits.js');
 const { createFixATSController } = require('../dist/controllers/fixATSController.js');
 
 const cv = () => ({
@@ -48,6 +48,20 @@ test('ordinary wording shared with a job description is not mistaken for a claim
   const job = 'You will collaborate across teams, document APIs, ensure quality, deliver features and review code with Node.js.';
   for (const [before, after] of [['Made docs for the API', 'Documented the API clearly for the team'], ['Worked on releases', 'Supported software releases across the team'], ['Was in charge of code reviews', 'Reviewed code for the team'], ['Set up node js server', 'Configured a Node.js server']]) assert.equal(unsupportedEdit(before, after, job), null, after);
   for (const after of ['Automated releases', 'Coordinated releases using Jenkins', 'Released software, cutting delays']) assert.ok(unsupportedEdit('Worked on releases', after, job), after);
+});
+test('an invented purpose and a bigger role are recognised', () => {
+  assert.ok(unsupportedEdit('Was involved in the hygiene audit', 'Took part in the hygiene audit to ensure compliance'));
+  assert.equal(overstatesRole('Helped with entering orders', 'Entered orders'), true);
+  assert.equal(overstatesRole('Was involved in the audit', 'Conducted the audit'), true);
+  assert.equal(overstatesRole('Helped with entering orders', 'Helped enter orders'), false);
+  assert.equal(overstatesRole('Was responsible for the rota', 'Wrote the rota'), false);
+  assert.equal(overstatesRole('Gave customer support by phone', 'Answered customer calls'), false);
+});
+test('suggestions that lose a figure or change nothing are not worth showing', () => {
+  assert.equal(worthwhileEdit('Reduced load time from 9 seconds to 2 seconds by indexing tables', 'Indexed tables for reports'), false);
+  assert.equal(worthwhileEdit('Wrote tests for billing', 'Wrote tests for billing.'), false);
+  assert.equal(worthwhileEdit('Helped move the site to TypeScript', 'Helped move site to TypeScript'), false);
+  assert.equal(worthwhileEdit('Was responsible for the rota for 12 staff', 'Wrote the rota for 12 staff'), true);
 });
 test('phone numbers and dates do not support a claimed quantity', () => {
   for (const summary of ['Developer with 2020 projects built with React.', 'Developer who served 555 users with React.', 'Developer with five years building React tools.']) assert.equal(run(after => { after.summary = summary; }).fixedCvData.summary, cv().summary, summary);

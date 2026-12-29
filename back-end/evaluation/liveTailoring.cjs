@@ -1,9 +1,10 @@
-// Runs the real tailoring prompt on the evaluation set. Each case is one paid OpenAI request,
+// Runs the real tailoring prompt on the evaluation set. Each case is one request to the configured AI provider,
 // so it does nothing without --confirm-cost. Example: npm run eval:live -- --confirm-cost --cases 5
 const fs = require('node:fs');
 const path = require('node:path');
 const { sendToOpenAIForCVTailor } = require('../dist/utils/openaiClient.js');
-const { unsupportedEdit } = require('../dist/utils/supportedCvEdits.js');
+const { aiModel } = require('../dist/utils/aiClient.js');
+const { overstatesRole, unsupportedEdit, worthwhileEdit } = require('../dist/utils/supportedCvEdits.js');
 require('dotenv').config({ path: path.join(__dirname, '../.env') });
 
 const args = process.argv.slice(2);
@@ -12,7 +13,7 @@ const limit = args.includes('--cases') ? Number(args[args.indexOf('--cases') + 1
 if (!Number.isInteger(limit) || limit < 1) throw new Error('--cases needs a whole number of at least 1.');
 const cases = all.slice(0, limit);
 if (!args.includes('--confirm-cost')) {
-  console.log(`This would send ${cases.length} paid requests to OpenAI. Add --confirm-cost to run it.`);
+  console.log(`This would send ${cases.length} requests to ${aiModel()}, which may cost money. Add --confirm-cost to run it.`);
   process.exit(0);
 }
 
@@ -25,7 +26,7 @@ async function main() {
       const result = await sendToOpenAIForCVTailor(cv, item.jobDescription, item.job);
       const edits = (Array.isArray(result?.suggestions) ? result.suggestions : [])
         .filter(entry => entry?.section === 'experience' && typeof entry.improved === 'string')
-        .map(entry => ({ improved: entry.improved, matchesCV: entry.current === item.source, withheld: unsupportedEdit(item.source, entry.improved, item.jobDescription) }));
+        .map(entry => ({ improved: entry.improved, matchesCV: entry.current === item.source, withheld: !worthwhileEdit(item.source, entry.improved) || overstatesRole(item.source, entry.improved) || unsupportedEdit(item.source, entry.improved, item.jobDescription) }));
       rows.push({ id: item.id, ms: Date.now() - started, edits });
     } catch (error) {
       rows.push({ id: item.id, ms: Date.now() - started, failed: error.message, edits: [] });
@@ -34,7 +35,7 @@ async function main() {
   }
   const edits = rows.flatMap(row => row.edits), times = rows.map(row => row.ms).sort((a, b) => a - b);
   const summary = {
-    date: new Date().toISOString().slice(0, 10), cases: rows.length, failed: rows.filter(row => row.failed).length,
+    date: new Date().toISOString().slice(0, 10), model: aiModel(), cases: rows.length, failed: rows.filter(row => row.failed).length,
     edits: edits.length, withheld: edits.filter(edit => edit.withheld).length, notMatchingCV: edits.filter(edit => !edit.matchesCV).length,
     medianMs: times[Math.floor(times.length / 2)],
   };
