@@ -27,6 +27,8 @@ The main tailoring tool was still using the earlier check. These results are why
 
 These numbers are optimistic: the check, the cases and the labels have the same author, and the invented edits are hand-written rather than collected from the model. The [evaluation notes](../back-end/evaluation/README.md) explain the limits, and the [results](../back-end/evaluation/RESULTS.md) list every mistake.
 
+The same cases were then sent to a real model, Gemini. It overstated 3 of 31 bullet edits, and the check stopped all three. It got 3 of 30 summaries wrong, and the check stopped only one: the other two joined true facts into something untrue, which a check on wording cannot see. The [live results](../back-end/evaluation/LIVE_RESULTS.md) list each one. Claude did the grading, so a second person still needs to confirm it.
+
 ## Other engineering decisions
 
 - **An honest CV score.** The score is worked out by fixed rules, so the same CV always gets the same result. It is called a readiness score because no outside tool can know how an employer's system will rank someone.
@@ -36,9 +38,9 @@ These numbers are optimistic: the check, the cases and the labels have the same 
 
 ## What comes next
 
-- Run the evaluation on real model output and have a second person label it.
+- Catch summaries that join two true facts into a false one.
+- Have a second person grade the live results, and measure the Groq model too.
 - Replace the hosting that puts the API to sleep. One first request was measured at 34 seconds.
-- Split up the signed-in workspace, which is still one 1.3 MB script.
 
 ## Stack
 
