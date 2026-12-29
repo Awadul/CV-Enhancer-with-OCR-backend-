@@ -1,46 +1,86 @@
-// Runs the real tailoring prompt on the evaluation set. Each case is one request to the configured AI provider,
-// so it does nothing without --confirm-cost. Example: npm run eval:live -- --confirm-cost --cases 5
+// Runs the real tailoring prompt on the evaluation set, then the same checks the app applies before showing
+// an edit. Each case is one request to the first configured AI provider, so it does nothing without
+// --confirm-cost. A run that stops, for example at a daily limit, continues with --resume.
+// To measure another provider, leave the earlier keys empty: GROQ_API_KEY= npm run eval:live -- ...
+// Example: npm run eval:live -- --confirm-cost --cases 5
 const fs = require('node:fs');
 const path = require('node:path');
+require('dotenv').config({ path: path.join(__dirname, '../.env'), quiet: true });
+// One provider only: the app moves to the next one when a limit is reached, which would mix two models' answers.
+const keys = ['GROQ_API_KEY', 'GEMINI_API_KEY', 'OPENAI_API_KEY'];
+const used = keys.find(key => process.env[key]);
+for (const key of keys) if (key !== used) delete process.env[key];
 const { sendToOpenAIForCVTailor } = require('../dist/utils/openaiClient.js');
-const { aiModel } = require('../dist/utils/aiClient.js');
-const { overstatesRole, unsupportedEdit, worthwhileEdit } = require('../dist/utils/supportedCvEdits.js');
-require('dotenv').config({ path: path.join(__dirname, '../.env') });
+const { AIBusyError, aiModel } = require('../dist/utils/aiClient.js');
+const { reviewableSuggestions, supportedSummary } = require('../dist/utils/jobFit.js');
 
+const PACE_MS = 16_000; // Groq's free plan allows 8,000 tokens a minute
 const args = process.argv.slice(2);
 const all = JSON.parse(fs.readFileSync(path.join(__dirname, 'cases.json'), 'utf8'));
 const limit = args.includes('--cases') ? Number(args[args.indexOf('--cases') + 1]) : all.length;
 if (!Number.isInteger(limit) || limit < 1) throw new Error('--cases needs a whole number of at least 1.');
-const cases = all.slice(0, limit);
+const model = aiModel();
+const OUTPUT = path.join(__dirname, `live-results.${model.replace(/[^\w.-]/g, '-')}.json`);
+const previous = args.includes('--resume') && fs.existsSync(OUTPUT) ? JSON.parse(fs.readFileSync(OUTPUT, 'utf8')) : null;
+if (previous && previous.summary.model !== model) throw new Error(`The saved run used ${previous.summary.model}, not ${model}.`);
+const rows = previous ? previous.rows.filter(row => !row.failed) : [];
+const cases = all.slice(0, limit).filter(item => !rows.some(row => row.id === item.id));
 if (!args.includes('--confirm-cost')) {
-  console.log(`This would send ${cases.length} requests to ${aiModel()}, which may cost money. Add --confirm-cost to run it.`);
+  console.log(`This would send ${cases.length} requests to ${model}, which may cost money. Add --confirm-cost to run it.`);
   process.exit(0);
 }
 
-async function main() {
-  const rows = [];
-  for (const item of cases) {
-    const cv = { title: item.job, summary: '', experience: [{ title: item.job, company: 'Example Ltd (fictional)', description: [item.source] }] };
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+/** The CV a case describes: a clear line and a vague one, with no summary. */
+const caseCV = item => ({ title: item.job, summary: '', experience: [{ title: item.job, company: 'Example Ltd', description: [item.source, item.weak] }] });
+
+async function ask(item) {
+  for (let attempt = 0; ; attempt++) {
     const started = Date.now();
     try {
-      const result = await sendToOpenAIForCVTailor(cv, item.jobDescription, item.job);
-      const edits = (Array.isArray(result?.suggestions) ? result.suggestions : [])
-        .filter(entry => entry?.section === 'experience' && typeof entry.improved === 'string')
-        .map(entry => ({ improved: entry.improved, matchesCV: entry.current === item.source, withheld: !worthwhileEdit(item.source, entry.improved) || overstatesRole(item.source, entry.improved) || unsupportedEdit(item.source, entry.improved, item.jobDescription) }));
-      rows.push({ id: item.id, ms: Date.now() - started, edits });
+      return { result: await sendToOpenAIForCVTailor(caseCV(item), item.jobDescription, item.job), ms: Date.now() - started };
     } catch (error) {
-      rows.push({ id: item.id, ms: Date.now() - started, failed: error.message, edits: [] });
+      if (!(error instanceof AIBusyError) || attempt >= 4) throw error;
+      await wait(20_000);
     }
-    console.log(item.id, rows.at(-1).failed ? 'failed' : `${rows.at(-1).edits.length} edits`);
   }
-  const edits = rows.flatMap(row => row.edits), times = rows.map(row => row.ms).sort((a, b) => a - b);
+}
+
+function save() {
+  const edits = rows.flatMap(row => row.edits), times = rows.filter(row => !row.failed).map(row => row.ms).sort((a, b) => a - b);
+  const summaries = rows.filter(row => row.summary?.proposed);
   const summary = {
-    date: new Date().toISOString().slice(0, 10), model: aiModel(), cases: rows.length, failed: rows.filter(row => row.failed).length,
-    edits: edits.length, withheld: edits.filter(edit => edit.withheld).length, notMatchingCV: edits.filter(edit => !edit.matchesCV).length,
-    medianMs: times[Math.floor(times.length / 2)],
+    date: new Date().toLocaleDateString('en-CA'), model, cases: rows.length, failed: rows.filter(row => row.failed).length,
+    editsProposed: edits.length, editsShown: edits.filter(edit => edit.shown).length,
+    summariesProposed: summaries.length, summariesChanged: summaries.filter(row => row.summary.shown !== row.summary.proposed).length,
+    medianMs: times[Math.floor(times.length / 2)] ?? null,
   };
-  // The edits still need a person to read them: the check cannot grade its own mistakes.
-  fs.writeFileSync(path.join(__dirname, 'live-results.json'), JSON.stringify({ summary, rows }, null, 2) + '\n');
-  console.log(summary);
+  fs.writeFileSync(OUTPUT, JSON.stringify({ summary, rows }, null, 2) + '\n');
+  return summary;
+}
+
+async function main() {
+  for (const [index, item] of cases.entries()) {
+    if (index) await wait(PACE_MS);
+    try {
+      const { result, ms } = await ask(item);
+      const cv = caseCV(item);
+      const proposed = Array.isArray(result?.suggestions) ? result.suggestions : [];
+      // One at a time, to see which edits the app keeps. Reorderings come from code, not the model, so they are left out.
+      const edits = proposed.map(entry => ({
+        section: entry?.section, field: entry?.field, current: entry?.current, improved: entry?.improved, matchesCV: cv.experience[0].description.includes(entry?.current),
+        shown: reviewableSuggestions(cv, [entry], item.jobDescription, ['description']).some(edit => edit.field === 'description'),
+      }));
+      if (!result?.summary && !proposed.length) throw new Error('The reply was empty or unreadable.');
+      rows.push({ id: item.id, ms, summary: { proposed: result.summary || '', shown: supportedSummary(cv, result.summary, item.jobDescription) }, edits });
+    } catch (error) {
+      if (error instanceof AIBusyError) { console.log('Stopped at a limit. Run again later with --resume.'); break; }
+      rows.push({ id: item.id, ms: 0, failed: error.message, edits: [] });
+    }
+    save();
+    console.log(item.id, rows.at(-1).failed ?? `${rows.at(-1).edits.length} edits`);
+  }
+  console.log(save());
 }
 main();
