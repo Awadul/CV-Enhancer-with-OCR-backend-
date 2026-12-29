@@ -25,6 +25,6 @@ export const generateCoverLetter = async (req: Request, res: Response) => {
     res.json({ variants });
   } catch (error) {
     console.error('Error generating cover letter:', error);
-    res.status(500).json({ message: 'Internal server error', error: (error as Error).message });
+    res.status(500).json({ message: 'Something went wrong on our side. Please try again.' });
   }
 };

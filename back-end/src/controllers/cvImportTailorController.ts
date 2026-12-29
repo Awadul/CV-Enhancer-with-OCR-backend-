@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import OpenAI from 'openai';
-import { unsupportedTailoringClaim } from '../utils/tailoringClaims';
+import { unsupportedEdit } from '../utils/supportedCvEdits';
 import { extractImportText, normalizeImportedCV } from '../utils/cvImport';
 
 async function generateImportSuggestions(text: string, jobTitle: string, jobDescription: string, signal: AbortSignal) {
@@ -31,8 +31,8 @@ return async (req: Request,res: Response) => {
     const result = await generate(text,req.body.jobTitle,req.body.jobDescription,abort.signal);
     progress(75, 'Checking extracted details');
     const cvData = normalizeImportedCV(result.cvData);
-    const suggestions = req.path === '/cv/import' ? [] : (Array.isArray(result.suggestions) ? result.suggestions : []).slice(0,8).filter((v:any) => v && ['experience','projects'].includes(v.section) && ['description','summary'].includes(v.field) && Number.isInteger(v.itemIndex) && v.itemIndex>=0 && ['itemLabel','current','improved','reason'].every(key=>typeof v[key]==='string' && v[key].length<=6000) && !unsupportedTailoringClaim(v.current,v.improved,req.body.jobDescription || ''));
-    const body = {cvData,summary:req.path === '/cv/import' ? '' : typeof result.summary==='string' && !unsupportedTailoringClaim(JSON.stringify(cvData),result.summary,req.body.jobDescription || '') ? result.summary.slice(0,6000) : '',suggestions,allowance:res.locals.tailoringAllowance};
+    const suggestions = req.path === '/cv/import' ? [] : (Array.isArray(result.suggestions) ? result.suggestions : []).slice(0,8).filter((v:any) => v && ['experience','projects'].includes(v.section) && ['description','summary'].includes(v.field) && Number.isInteger(v.itemIndex) && v.itemIndex>=0 && ['itemLabel','current','improved','reason'].every(key=>typeof v[key]==='string' && v[key].length<=6000) && !unsupportedEdit(v.current,v.improved,req.body.jobDescription || ''));
+    const body = {cvData,summary:req.path === '/cv/import' ? '' : typeof result.summary==='string' && !unsupportedEdit(JSON.stringify(cvData),result.summary,req.body.jobDescription || '') ? result.summary.slice(0,6000) : '',suggestions,allowance:res.locals.tailoringAllowance};
     if (!res.destroyed) {
       if (streaming) { event({ type: 'result', body }); res.end(); }
       else res.json(body);

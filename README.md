@@ -6,6 +6,8 @@ The main design constraint is that **the AI must not invent experience**. Sugges
 
 The React app lives in the separate [frontend repository](https://github.com/Awadul/CV-Enhancer-with-OCR-frontend). This project was previously called CareerOS.
 
+Read the [case study](docs/CASE_STUDY.md) for the main design decisions, or see how the [AI claim check is evaluated](back-end/evaluation/README.md).
+
 ## How it works
 
 ```mermaid

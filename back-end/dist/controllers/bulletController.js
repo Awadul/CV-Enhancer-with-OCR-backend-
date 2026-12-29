@@ -3,7 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.generateBullets = void 0;
 exports.createBulletController = createBulletController;
 const openaiClient_1 = require("../utils/openaiClient");
-const tailoringClaims_1 = require("../utils/tailoringClaims");
+const supportedCvEdits_1 = require("../utils/supportedCvEdits");
 function createBulletController(generate = openaiClient_1.sendToOpenAIForBullets) {
     return async (req, res) => {
         const { jobTitle, company, currentBullet, existingBullets } = req.body;
@@ -20,7 +20,7 @@ function createBulletController(generate = openaiClient_1.sendToOpenAIForBullets
             const suggestions = (Array.isArray(result?.bullets) ? result.bullets : [])
                 .filter((value) => typeof value === 'string' && !!value.trim() && value.length <= 600)
                 .map((value) => value.trim())
-                .filter((value) => !bullets.includes(value) && !(0, tailoringClaims_1.unsupportedTailoringClaim)(evidence, value, ''));
+                .filter((value) => !bullets.includes(value) && !(0, supportedCvEdits_1.unsupportedEdit)(evidence, value, ''));
             return res.json({ bullets: [...new Set(suggestions)].slice(0, 5) });
         }
         catch (error) {

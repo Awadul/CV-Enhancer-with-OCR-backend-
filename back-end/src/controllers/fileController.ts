@@ -255,7 +255,7 @@ export const uploadFile = async (req: Request, res: Response) => {
     
   } catch (error) {
     console.error('Error processing file:', error);
-    res.status(500).json({ message: 'Internal server error', error: (error as Error).message });
+    res.status(500).json({ message: 'Something went wrong on our side. Please try again.' });
   } finally {
     // Final cleanup - ensure file is deleted even if there was an error
     if (filePath && fs.existsSync(filePath)) {
@@ -287,7 +287,7 @@ export const parseText = async (req: Request, res: Response) => {
     res.json(result);
   } catch (error) {
     console.error('Error parsing text:', error);
-    res.status(500).json({ message: 'Internal server error', error: (error as Error).message });
+    res.status(500).json({ message: 'Something went wrong on our side. Please try again.' });
   }
 };
 
