@@ -1,668 +1,119 @@
-# 🚀 CareerOS – AI-Powered Career Operating System
+# mynext9to5 API
 
-> A comprehensive AI-powered platform that helps students and professionals throughout their entire career journey—from building resumes and discovering jobs to preparing for interviews, upskilling, and managing long-term career growth.
+Backend for [mynext9to5.com](https://www.mynext9to5.com), which tailors a CV to a specific job. A user adds a CV and a job description, reviews each suggested edit, and exports a PDF.
 
----
+The main design constraint is that **the AI must not invent experience**. Suggested edits are checked in code before the user sees them, and nothing is applied without review.
 
-# 🌟 Vision
+The React app lives in the separate [frontend repository](https://github.com/Awadul/CV-Enhancer-with-OCR-frontend). This project was previously called CareerOS.
 
-CareerOS aims to become the **AI Career Operating System** that accompanies users throughout every stage of their professional journey.
+## How it works
 
-Instead of switching between multiple platforms for resumes, job searching, ATS optimization, interview preparation, learning, and career planning, CareerOS provides everything in one intelligent platform.
-
----
-
-# 🎯 Problem Statement
-
-Today's job seekers use numerous disconnected tools:
-
-- Resume Builders
-- ATS Checkers
-- Job Boards
-- Application Trackers
-- Cover Letter Generators
-- Interview Preparation Platforms
-- Learning Platforms
-- Career Coaches
-
-This fragmented experience leads to:
-
-- Repetitive work
-- Poor job matching
-- Lost application tracking
-- Generic resumes
-- Inefficient interview preparation
-- Lack of personalized career guidance
-
-CareerOS unifies the entire workflow into one intelligent ecosystem.
-
----
-
-# 👥 Target Audience
-
-### Students
-
-- Internship Search
-- Graduate Programs
-- Resume Building
-- Skill Development
-- Mock Interviews
-- Career Roadmaps
-
-### Professionals
-
-- Job Switching
-- Career Growth
-- Salary Insights
-- AI Resume Optimization
-- Interview Preparation
-- Skill Gap Analysis
-
----
-
-# 🏗️ System Workflow
-
-```text
-Create Profile
-      │
-      ▼
-Build Resume
-      │
-      ▼
-ATS Optimization
-      │
-      ▼
-Discover Jobs
-      │
-      ▼
-AI Job Matching
-      │
-      ▼
-Save Jobs
-      │
-      ▼
-Apply
-      │
-      ▼
-Track Applications
-      │
-      ▼
-Interview Preparation
-      │
-      ▼
-Skill Development
-      │
-      ▼
-Career Growth
+```mermaid
+flowchart LR
+  B[React app on Vercel] -->|Auth and user-owned rows, RLS| S[(Supabase Postgres)]
+  B --> A[Express API]
+  A -->|Verify session, reserve quota| S
+  A --> O[OpenAI gpt-4o]
+  A --> C[Headless Chrome, PDF]
+  A --> J[Adzuna and Remotive jobs]
+  A <-->|Checkout and signed webhooks| T[Stripe]
 ```
 
----
+A tailoring request goes through these steps:
 
-# 📌 Roadmap
+1. **Access.** Verify the session, or derive a keyed hash of the guest's IP address. The browser's claims about user, plan or usage are ignored.
+2. **Quota.** Reserve usage atomically in Postgres before calling the AI provider. If the check is unavailable, the request is refused.
+3. **Import.** Validate the file, then extract text in a worker thread with memory and time limits.
+4. **Generate.** Ask the model for structured edits. CV and job text are passed as data, not instructions.
+5. **Check.** Drop malformed edits and edits that add unsupported numbers, skills or seniority.
+6. **Review.** The user accepts or rejects each remaining edit in the frontend.
 
----
+## Engineering notes
 
-# Phase 1 — Job Search Foundation
+| Problem | Approach | Source |
+| --- | --- | --- |
+| Models invent metrics and skills | Compare proposed wording with the source text and reject unsupported claims | [`tailoringClaims.ts`](back-end/src/utils/tailoringClaims.ts) |
+| Uploaded files are untrusted | Check signatures and ZIP expansion, then parse in an isolated worker | [`cvImport.ts`](back-end/src/utils/cvImport.ts) |
+| Job links can target private networks (SSRF) | Allow public HTTPS only, pin the resolved address, and re-check every redirect | [`publicJobPage.ts`](back-end/src/utils/publicJobPage.ts) |
+| AI calls cost money | Require sign-in or a guest allowance, bound input size, and limit usage | [`aiAccess.ts`](back-end/src/middleware/aiAccess.ts), [`aiRequest.ts`](back-end/src/middleware/aiRequest.ts), [`tailoringAccess.ts`](back-end/src/middleware/tailoringAccess.ts) |
+| Exported HTML is untrusted | Disable page scripts and block outbound requests except the site's own assets | [`pdfController.ts`](back-end/src/controllers/pdfController.ts) |
+| Imports are slow | Stream progress as NDJSON, with a plain JSON fallback | [`cvImportTailorController.ts`](back-end/src/controllers/cvImportTailorController.ts) |
 
-Build the foundation of the platform.
+## API
 
-## Resume Builder
+Routes are served under `/api` and, for older clients, at the root.
 
-Features
+| Area | Endpoints | Access |
+| --- | --- | --- |
+| Tailoring | `POST /cv/import`, `/cv/tailor`, `/cv/tailor/upload`; `GET /cv/tailor/allowance` | Guest or signed in, database quota |
+| CV parsing | `POST /file/upload`, `/file/parse-text` | Signed in, database quota |
+| CV rewriting | `POST /resume/trim-one-page`, `/resume/fix-ats`, `/bios/generate` | Signed in, monthly plan quota |
+| CV wording | `POST /resume/polish`, `/resume/generate-bullet` | Signed in, account limit |
+| Career tools | `POST /cover-letter/generate`, `/skills/gap`, `/interview/prep`, `/interview/simulate`, `/interview/feedback`, `/salary/insights`, `/salary/compare`, `/career/roadmap`, `/linkedin/analyze` | Signed in, account limit |
+| ATS check | `POST /ats/check` | 1 guest scan per 30 days; monthly plan quota when signed in |
+| Keyword scan | `POST /ats/keyword-optimize` | 1 guest scan per 30 days; account limit when signed in |
+| Text analysis | `POST /attention/analyze`, `/keyword/density` | Public, rate limited |
+| Jobs | `POST /jobs/search`, `/jobs/remote`, `/jobs/extract` | Public, rate limited |
+| Export | `POST /pdf/generate` | Public, rate limited, one render at a time |
+| Reviews and account | `/reviews/*`, `/support/requests`, `/account`, `/account/export` | See [`trustRoutes.ts`](back-end/src/routes/trustRoutes.ts) |
+| Billing | `/stripe/*` | See [`stripeRoutes.ts`](back-end/src/routes/stripeRoutes.ts) |
 
-- Multiple resumes
-- Multiple resume versions
-- Resume templates
-- PDF export
-- Portfolio-ready layouts
-- Live preview
-- Resume management
+The account limit is 10 requests a minute and 100 a day, shared across the tools that use it.
 
----
+## Run locally
 
-## ATS Checker
+You need Node.js 22.13 or newer and a Supabase project.
 
-Analyze resumes against job descriptions.
-
-Features
-
-- ATS Score
-- Keyword Matching
-- Missing Skills Detection
-- Resume Parsing
-- Formatting Analysis
-- Resume Suggestions
-- AI Recommendations
-
-Example
-
-```
-ATS Score
-
-89%
-
-Missing Skills
-
-Docker
-Redis
-
-Suggestions
-
-• Quantify achievements
-• Improve experience descriptions
+```sh
+cd back-end
+npm ci
+cp .env.example .env
+npm run dev
 ```
 
----
+The API listens on `http://localhost:7000`.
 
-## Job Aggregation
+| Variable | Needed for |
+| --- | --- |
+| `OPENAI_API_KEY` | All AI features |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Sign-in checks and quotas |
+| `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | Country job search |
+| `STRIPE_*`, `FRONTEND_ORIGIN` | Billing |
+| `ENABLE_OCR` | Reading scanned PDFs through `/file/upload` |
+| `TRUST_PROXY_HOPS` | Correct client IPs behind a proxy. Wrong values make guests share one limit |
+| `LOCAL_DISABLE_CHECK_LIMITS` | Skipping usage limits on localhost |
 
-Aggregate jobs from multiple providers.
+The service-role key bypasses row-level security. Never expose it to the browser.
 
-Potential Sources
+A new database needs the base schema and the release migrations. Follow [`migrations/README.md`](back-end/migrations/README.md) and test on staging first.
 
-- Greenhouse
-- Lever
-- Ashby
-- Workable
-- Adzuna
-- JSearch
-- Company Career Pages
-- Government Job Portals
+## Test
 
-Features
-
-- Job Search
-- Advanced Filters
-- Company Profiles
-- Salary Information
-- Remote Jobs
-- Similar Jobs
-- Bookmark Jobs
-
----
-
-## Saved Jobs
-
-Users can organize jobs.
-
-Features
-
-- Save Jobs
-- Collections
-- Notes
-- Reminders
-
----
-
-## Application Tracker
-
-Kanban-style application management.
-
-Workflow
-
-```
-Wishlist
-    ↓
-Applied
-    ↓
-Assessment
-    ↓
-Interview
-    ↓
-Offer
-    ↓
-Rejected
+```sh
+npm run check:release
 ```
 
-Features
+This type-checks the code and runs every suite. It needs no credentials or hosted database: migrations and access rules run against an in-process Postgres (PGlite), and AI providers are stubbed. CI runs the same command.
 
-- Notes
-- Recruiter Details
-- Interview Dates
-- Salary Tracking
-- Status Timeline
+`tests/aiRoutes.test.cjs` lists every route as sign-in required or deliberately public. Adding a route without classifying it fails the build.
 
----
+## Deploy
 
-# Phase 2 — AI Automation
-
-Leverage AI to automate repetitive job-search tasks.
-
-## AI Resume Tailoring
-
-- Resume optimization per job
-- AI rewriting
-- Keyword optimization
-- Highlight changes
-- ATS improvement
-
----
-
-## AI Cover Letters
-
-Generate personalized cover letters using
-
-- Resume
-- Job Description
-- Company Information
-
----
-
-## Smart Auto Apply
-
-AI-assisted application workflow.
-
-Workflow
-
-```
-New Jobs
-
-↓
-
-AI Filtering
-
-↓
-
-Job Match Scoring
-
-↓
-
-Resume Tailoring
-
-↓
-
-Cover Letter
-
-↓
-
-One-click Apply
+```sh
+npm run build
+npm start
 ```
 
----
+The build compiles TypeScript and installs Chrome inside the project directory so it survives into the runtime image. Apply database migrations before deploying code that depends on them.
 
-## Job Fit Scoring
+## Known limitations
 
-Analyze compatibility between users and job listings.
+- The claim check is conservative word and number matching. It does not prove an edit is true, so user review is still required.
+- The CV readiness score is a rule-based checklist, not the score of any real applicant tracking system. Its keyword extraction is a heuristic and supports English only.
+- IP and account rate limits are held in memory. They reset on restart and are not shared between instances. Database quotas are not affected.
+- PDF export handles one render at a time per process and asks clients to retry when busy.
+- OCR applies only when a PDF has no extractable text, and is not used by the guest import.
 
-Scoring Factors
+## Contributors
 
-- Skills
-- Experience
-- Education
-- Location
-- Preferences
-
-Output
-
-```
-Job Match
-
-92%
-
-Strengths
-
-✔ React
-✔ Node.js
-✔ AWS
-
-Missing
-
-Docker
-GraphQL
-```
-
----
-
-# Phase 3 — Career Intelligence
-
-Turn career data into actionable insights.
-
-## AI Interview Simulator
-
-Generate interview sessions based on
-
-- Resume
-- Job Description
-- Company
-
-Includes
-
-- Technical Questions
-- Behavioral Questions
-- Coding Challenges
-- AI Feedback
-- Interview Scoring
-
----
-
-## Resume Analytics
-
-Track resume performance.
-
-Metrics
-
-- ATS Score
-- Response Rate
-- Interview Rate
-- Offer Rate
-- Best Resume Version
-
----
-
-## Salary Insights
-
-Provide salary intelligence.
-
-Includes
-
-- Expected Salary
-- Market Trends
-- Location Comparison
-- Remote Salary Estimates
-
----
-
-## Career Roadmap
-
-Generate personalized career plans.
-
-Example
-
-```
-Current Role
-
-Junior Backend Developer
-
-↓
-
-Target
-
-Senior Backend Developer
-
-↓
-
-Required Skills
-
-Docker
-Kubernetes
-System Design
-
-↓
-
-Recommended Learning Plan
-```
-
----
-
-# Phase 4 — Learning Ecosystem
-
-Bridge skill gaps through personalized learning.
-
-## DSA Integration
-
-- Coding Practice
-- Company-specific Problems
-- Progress Tracking
-
----
-
-## Course Recommendations
-
-Recommend courses based on
-
-- Career Goals
-- Missing Skills
-- Target Role
-
----
-
-## Skill Gap Analysis
-
-Compare
-
-Resume
-
-vs
-
-Target Job
-
-Output
-
-- Missing Skills
-- Learning Priorities
-- Weekly Study Plans
-
----
-
-## Certification Tracking
-
-Manage
-
-- Certificates
-- Expiry Dates
-- Progress
-- Recommendations
-
----
-
-# Phase 5 — Community
-
-Build a professional ecosystem.
-
-## Mentorship
-
-- Find Mentors
-- Book Sessions
-- Career Advice
-
----
-
-## Recruiter Tools
-
-Recruiters can
-
-- Post Jobs
-- Search Candidates
-- Review Applications
-
----
-
-## Alumni Referrals
-
-Connect students with alumni.
-
-Features
-
-- Referral Requests
-- Networking
-- Career Guidance
-
----
-
-## Company Reviews
-
-Community-driven reviews.
-
-Includes
-
-- Work Culture
-- Interview Experience
-- Salary Feedback
-
----
-
-## University Partnerships
-
-Support universities through
-
-- Placement Cells
-- Internship Portals
-- Student Dashboards
-
----
-
-# Phase 6 — AI Career Agent
-
-A proactive AI assistant that continuously helps users.
-
-Capabilities
-
-- Monitor new job opportunities
-- Recommend resume updates
-- Suggest skill improvements
-- Track career goals
-- Prepare applications
-- Interview reminders
-- Learning recommendations
-- Career insights
-
-Example
-
-```
-Good Morning 👋
-
-Today you have
-
-• 8 new matching jobs
-• Resume score improved to 91%
-• Interview tomorrow
-• Missing Docker skill
-• Recommended 2-hour AWS course
-```
-
----
-
-# 📊 Core Modules
-
-- Authentication
-- User Profiles
-- Resume Management
-- ATS Engine
-- Job Aggregation
-- Search & Filtering
-- Saved Jobs
-- Application Tracking
-- AI Services
-- Interview Engine
-- Learning Engine
-- Analytics Dashboard
-- Notifications
-- Admin Dashboard
-
----
-
-# 🤖 AI Features
-
-- Resume Analysis
-- Resume Tailoring
-- ATS Optimization
-- Cover Letter Generation
-- Job Matching
-- Interview Simulation
-- Career Roadmaps
-- Skill Gap Detection
-- Learning Recommendations
-- Career Assistant
-
----
-
-# 🛠️ Suggested Tech Stack
-
-## Frontend
-
-- Next.js
-- React
-- TypeScript
-- Tailwind CSS
-- TanStack Query
-- Zustand
-
----
-
-## Backend
-
-- Laravel
-- PHP 8+
-- REST API
-- Laravel Queues
-- Laravel Horizon
-
----
-
-## Database
-
-- PostgreSQL
-
----
-
-## Cache
-
-- Redis
-
----
-
-## Search
-
-- Meilisearch or Elasticsearch
-
----
-
-## AI
-
-- OpenAI API
-- Embeddings
-- RAG
-- LangChain (optional)
-
----
-
-## Storage
-
-- AWS S3
-- Cloudflare R2
-
----
-
-## Authentication
-
-- Laravel Sanctum
-- OAuth
-- Google Login
-
----
-
-## DevOps
-
-- Docker
-- Nginx
-- GitHub Actions
-- AWS
-
----
-
-# 📈 Long-Term Vision
-
-CareerOS is more than a job board or an AI resume builder.
-
-It is an intelligent career companion that supports users throughout their entire professional journey—from creating their first resume to achieving long-term career success.
-
-Our goal is to build the most comprehensive AI-powered career platform by combining:
-
-- Job Discovery
-- AI Automation
-- Career Intelligence
-- Personalized Learning
-- Professional Networking
-- Continuous Career Growth
-
-into a single unified ecosystem.
-
----
-
-# 📄 License
-
-This project is licensed under the MIT License.
-
----
-
-**CareerOS – Your AI Companion for Every Stage of Your Career.**
+Muhammad Awais Abdullah and Nafeel Mannan.

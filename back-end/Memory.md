@@ -70,6 +70,12 @@ This file serves as a persistent memory record of key architectural decisions, r
 ## 6. ATS Evaluation & Optimization Pipeline
 
 ### Endpoints
-- **`POST /file/ats-score`**: Receives parsed `CVData`, prompts OpenAI to evaluate it against 5 criteria (Contact Information, Quantifiable Achievements, Formatting & Dates, Skills & Categorization, Action Verbs), and returns a JSON assessment (score, status indicators, missingThings, improvements).
-- **`POST /file/ats-optimize`**: Receives parsed `CVData`, prompts OpenAI to rewrite experience bullet points with strong action verbs, synthetically embeds realistic metrics/impact, cleans date formats, and formats skills for maximum ATS match rates.
+- **`POST /ats/check`** scores a CV with deterministic rules plus AI commentary. The number comes only from the rules in `src/utils/atsChecker.ts`, never from the model. It is shown to users as "CV readiness".
+- Structured `cvData` is scored by field. Uploaded or pasted text is split into sections by headings. When a job description has at least three usable terms, the job match (`src/utils/jobKeywords.ts`) is half of the total. CVs under 60 words are capped at 30%, and under 120 words at 60%.
+- Keyword extraction is a heuristic and must stay profession-neutral. Run `npm run test:ats` after any change.
+- **`POST /resume/fix-ats`** proposes changes for a signed-in user, subject to plan quota. `src/utils/supportedCvEdits.ts` rebuilds the CV from the original plus the edits it supports, and computes `changes` from the real difference. Never return the model's CV or change list directly. Rejected edits go in `withheld` and are shown to the user. It is a conservative wording check, not proof of truth.
+- **`POST /resume/trim-one-page`** uses the same check in `trim` mode: edits must be shorter than the line they replace, nothing is added, every removal is listed, and jobs and education entries always stay. It does not measure the page, so the result may still run over.
+- **`POST /resume/generate-bullet`** rewords bullets the user already wrote and drops unsupported claims.
+- **Removed:** `/file/ats-score` and `/file/ats-optimize` (December 2026). They were unused, unauthenticated, and the optimizer prompt asked the model to add metrics. Do not reintroduce prompts that invent achievements.
+- **Access rule:** every AI route needs sign-in or an explicit guest limit. `tests/aiRoutes.test.cjs` enforces this.
 - **Skills Array Fix**: Refactored the backend extraction prompts (under `skillsPromise` in `openaiClient.ts`) to return an array of category objects instead of a single object, resolving an extraction-to-rendering gap.

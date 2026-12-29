@@ -12,6 +12,10 @@ function adzunaRequest(path) {
     return new Promise((resolve, reject) => {
         const appId = process.env.ADZUNA_APP_ID || '';
         const appKey = process.env.ADZUNA_APP_KEY || '';
+        if (!appId.trim() || !appKey.trim()) {
+            reject(new Error('JOB_PROVIDER_NOT_CONFIGURED'));
+            return;
+        }
         const separator = path.includes('?') ? '&' : '?';
         const fullPath = `${path}${separator}app_id=${encodeURIComponent(appId)}&app_key=${encodeURIComponent(appKey)}&content-type=application/json`;
         const options = {
@@ -26,6 +30,10 @@ function adzunaRequest(path) {
             const chunks = [];
             res.on('data', (chunk) => chunks.push(chunk));
             res.on('end', () => {
+                if (!res.statusCode || res.statusCode < 200 || res.statusCode >= 300) {
+                    reject(new Error('JOB_PROVIDER_UNAVAILABLE'));
+                    return;
+                }
                 const body = Buffer.concat(chunks).toString();
                 try {
                     const parsed = JSON.parse(body);
@@ -40,6 +48,7 @@ function adzunaRequest(path) {
                 }
             });
         });
+        req.setTimeout(15000, () => req.destroy(new Error('JOB_PROVIDER_TIMEOUT')));
         req.on('error', (err) => {
             console.error('[Adzuna API] Request error:', err.message);
             reject(err);

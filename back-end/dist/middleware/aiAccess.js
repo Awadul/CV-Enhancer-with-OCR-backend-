@@ -4,6 +4,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.requireUser = exports.requireAiQuota = exports.requireAiUser = void 0;
 exports.createAiAccess = createAiAccess;
 exports.validateAiInput = validateAiInput;
+const localCheckLimits_1 = require("./localCheckLimits");
 const supabase_js_1 = require("@supabase/supabase-js");
 // Lazy initialization keeps environment loading out of module evaluation.
 let client;
@@ -38,6 +39,8 @@ function createAiAccess(getSupabase = getClient) {
     const reserveQuota = (feature) => async (req, res, next) => {
         if (!req.userId)
             return res.status(401).json({ message: 'Sign in to use this AI feature.' });
+        if ((0, localCheckLimits_1.bypassLocalCheckLimits)(req))
+            return next();
         try {
             // The service-only RPC resolves the plan and increments under a database lock.
             // No plan, quota, period or user identity is trusted from the request body.
