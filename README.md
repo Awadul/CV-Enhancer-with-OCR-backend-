@@ -34,7 +34,7 @@ A tailoring request goes through these steps:
 
 | Problem | Approach | Source |
 | --- | --- | --- |
-| Models invent metrics and skills | Compare proposed wording with the source text and reject unsupported claims | [`tailoringClaims.ts`](back-end/src/utils/tailoringClaims.ts) |
+| Models invent metrics and skills | Compare proposed wording with the source text and reject unsupported claims | [`supportedCvEdits.ts`](back-end/src/utils/supportedCvEdits.ts), [measured results](back-end/evaluation/RESULTS.md) |
 | Uploaded files are untrusted | Check signatures and ZIP expansion, then parse in an isolated worker | [`cvImport.ts`](back-end/src/utils/cvImport.ts) |
 | Job links can target private networks (SSRF) | Allow public HTTPS only, pin the resolved address, and re-check every redirect | [`publicJobPage.ts`](back-end/src/utils/publicJobPage.ts) |
 | AI calls cost money | Require sign-in or a guest allowance, bound input size, and limit usage | [`aiAccess.ts`](back-end/src/middleware/aiAccess.ts), [`aiRequest.ts`](back-end/src/middleware/aiRequest.ts), [`tailoringAccess.ts`](back-end/src/middleware/tailoringAccess.ts) |
