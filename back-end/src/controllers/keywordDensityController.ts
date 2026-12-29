@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { STOP_WORDS } from '../utils/stopWords';
+import { reportError } from '../utils/errorReports';
 
 interface KeywordEntry {
   keyword: string;
@@ -206,7 +207,7 @@ export const analyzeKeywordDensity = async (req: Request, res: Response) => {
 
     res.json(result);
   } catch (error) {
-    console.error('Error analyzing keyword density:', error);
+    reportError('Error analyzing keyword density', error);
     res.status(500).json({ message: 'Something went wrong on our side. Please try again.' });
   }
 };

@@ -5,6 +5,7 @@ import Stripe from 'stripe';
 import { AccessRequest, requireUser } from '../middleware/aiAccess';
 import { rateLimiter } from '../middleware/rateLimiter';
 import { EXPORT_TABLES, recentlySignedIn, reviewSnapshot, validShareToken } from '../utils/trustPolicy';
+import { reportError } from '../utils/errorReports';
 
 let client: SupabaseClient;
 const getDatabase = () => {
@@ -47,7 +48,7 @@ router.post('/reviews/create', rateLimiter({ limit: 30, windowMs: 3600_000, mess
     }).select().single();
     if (insertError) throw insertError;
     return res.status(201).json(data);
-  } catch { return res.status(503).json({ message: 'Unable to create a review link. Try again later.' }); }
+  } catch (error) { reportError('Error in an account or sharing request', error); return res.status(503).json({ message: 'Unable to create a review link. Try again later.' }); }
 });
 
 router.post('/reviews/read', reviewLimit, async (req, res) => {
@@ -60,7 +61,7 @@ router.post('/reviews/read', reviewLimit, async (req, res) => {
     // Owner identity is not needed by anonymous reviewers.
     return res.json({ share: { id: share.id, cv_name: share.cv_name, allow_comments: share.allow_comments,
       is_active: true, expires_at: share.expires_at }, cv: share.review_snapshot, comments });
-  } catch { return res.status(503).json({ message: 'Review access is temporarily unavailable.' }); }
+  } catch (error) { reportError('Error in an account or sharing request', error); return res.status(503).json({ message: 'Review access is temporarily unavailable.' }); }
 });
 
 router.post('/reviews/comment', commentLimit, async (req, res) => {
@@ -83,7 +84,7 @@ router.post('/reviews/comment', commentLimit, async (req, res) => {
     });
     if (error) return res.status(400).json({ message: 'Unable to post: the link may have changed or reached its comment limit.' });
     return res.status(201).json(data);
-  } catch { return res.status(503).json({ message: 'Comments are temporarily unavailable.' }); }
+  } catch (error) { reportError('Error in an account or sharing request', error); return res.status(503).json({ message: 'Comments are temporarily unavailable.' }); }
 });
 
 router.post('/support/requests', rateLimiter({ limit: 5, windowMs: 3600_000, message: 'Too many support requests. Try again in an hour.' }), async (req, res) => {
@@ -98,7 +99,7 @@ router.post('/support/requests', rateLimiter({ limit: 5, windowMs: 3600_000, mes
       .insert({ email: email.trim().toLowerCase(), subject: subject.trim(), message: message.trim() }).select('id').single();
     if (error) throw error;
     return res.status(201).json({ reference: data.id });
-  } catch { return res.status(503).json({ message: 'Your request was not saved. Please try again later.' }); }
+  } catch (error) { reportError('Error in an account or sharing request', error); return res.status(503).json({ message: 'Your request was not saved. Please try again later.' }); }
 });
 
 router.get('/account/export', requireUser, async (req: AccessRequest, res) => {
@@ -122,7 +123,7 @@ router.get('/account/export', requireUser, async (req: AccessRequest, res) => {
       tables.cv_comments.push(...(data || []));
     }
     return res.json({ exported_at: new Date().toISOString(), email: req.userEmail, tables });
-  } catch { return res.status(503).json({ message: 'Unable to export your data. No partial export was returned.' }); }
+  } catch (error) { reportError('Error in an account or sharing request', error); return res.status(503).json({ message: 'Unable to export your data. No partial export was returned.' }); }
 });
 
 router.delete('/account', requireUser, async (req: AccessRequest, res) => {
@@ -159,7 +160,7 @@ router.delete('/account', requireUser, async (req: AccessRequest, res) => {
     const { error: deletionError } = await database().auth.admin.deleteUser(req.userId!);
     if (deletionError) throw deletionError;
     return res.json({ deleted: true });
-  } catch { return res.status(503).json({ message: 'Account deletion could not be completed. Contact support; do not assume your account was deleted.' }); }
+  } catch (error) { reportError('Error in an account or sharing request', error); return res.status(503).json({ message: 'Account deletion could not be completed. Contact support; do not assume your account was deleted.' }); }
 });
 
 return router;

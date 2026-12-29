@@ -4,6 +4,7 @@ import { jobTerms, reviewableSuggestions, supportedSummary } from '../utils/jobF
 import { statedIn } from '../utils/supportedCvEdits';
 import { BULLET_RULES, NEW_SUMMARY_RULE } from '../utils/tailorPrompt';
 import { extractImportText, normalizeImportedCV } from '../utils/cvImport';
+import { reportError } from '../utils/errorReports';
 
 async function generateImportSuggestions(text: string, jobTitle: string, jobDescription: string, signal: AbortSignal) {
     const ai = createAIClient({ timeout:60000 });
@@ -26,9 +27,11 @@ return async (req: Request,res: Response) => {
   }
   const event = (value: Record<string, unknown>) => { if (streaming && !res.destroyed) res.write(JSON.stringify(value) + '\n'); };
   const progress = (percent: number, stage: string) => event({ type: 'progress', percent, stage });
+  let read = false;
   try {
     progress(25, 'Reading your CV');
     const text = await extract(req.file!.buffer,res.locals.importExtension,abort.signal);
+    read = true;
     progress(50, req.path === '/cv/import' ? 'Extracting your CV details' : 'Preparing tailored suggestions');
     const result = await generate(text,req.body.jobTitle,req.body.jobDescription,abort.signal);
     progress(75, 'Checking extracted details');
@@ -48,6 +51,8 @@ return async (req: Request,res: Response) => {
       else res.json(body);
     }
   } catch (error) {
+    // Closing the page cancels the import, which is not a fault.
+    if (!abort.signal.aborted) reportError(read ? 'Error importing CV' : 'An uploaded CV could not be read', error);
     const busy = error instanceof AIBusyError;
     const body = {message:busy ? `${error.message} This attempt counts toward your allowance; your existing draft is unchanged.` : 'The CV could not be imported. Use a readable PDF (up to 20 pages), DOCX or TXT, or enter your details manually. This attempt counts toward your allowance; your existing draft is unchanged.',allowance:res.locals.tailoringAllowance};
     if (!res.destroyed) { if (streaming) { event({ type: 'error', body }); res.end(); } else res.status(busy ? 503 : 422).json(body); }

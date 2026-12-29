@@ -1,4 +1,5 @@
 import puppeteer from 'puppeteer';
+import { reportError } from './errorReports';
 
 // The first start after the machine has been idle can take longer than Puppeteer's 30 second default,
 // because the browser's files have to be read from disk and scanned again.
@@ -16,8 +17,8 @@ export async function warmUpPdfBrowser(launch: () => Promise<{ close(): Promise<
   try {
     await (await launch()).close();
     return true;
-  } catch {
-    console.error('[pdf] The PDF browser could not start. Exports will fail until this is fixed.');
+  } catch (error) {
+    reportError('The PDF browser could not start, so exports will fail', error);
     return false;
   }
 }

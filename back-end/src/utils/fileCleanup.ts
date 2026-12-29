@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { reportError } from './errorReports';
 
 const UPLOADS_DIR = path.resolve(__dirname, '../../uploads');
 
@@ -33,7 +34,7 @@ export async function deleteAllFilesInUploads(): Promise<void> {
 					}
 					fs.unlink(filePath, (unlinkErr) => {
 						if (unlinkErr) {
-							console.error('Failed to delete', filePath, unlinkErr);
+							reportError('An uploaded file could not be deleted', unlinkErr);
 						}
 						if (--remaining === 0) resolve();
 					});
@@ -51,7 +52,7 @@ export function scheduleDailyUploadsCleanup(): void {
 	setInterval(() => {
 		deleteAllFilesInUploads()
 			.then(() => console.log('[uploads-cleanup] Daily cleanup completed'))
-			.catch((err) => console.error('[uploads-cleanup] Daily cleanup failed', err));
+			.catch((err) => reportError('[uploads-cleanup] Daily cleanup failed', err));
 	}, TWENTY_FOUR_HOURS_MS);
 }
 

@@ -1,4 +1,5 @@
 import https from 'https';
+import { reportError } from './errorReports';
 
 const ADZUNA_BASE_URL = 'api.adzuna.com';
 const DEFAULT_COUNTRY = 'us';
@@ -60,11 +61,11 @@ function adzunaRequest(path: string): Promise<AdzunaAPIResponse> {
         try {
           const parsed = JSON.parse(body);
           if (parsed.error) {
-            console.error('[Adzuna API Error]', parsed.error);
+            reportError('Adzuna refused the search', { message: parsed.error });
           }
           resolve(parsed);
         } catch {
-          console.error('[Adzuna API] Invalid JSON response:', body.slice(0, 200));
+          reportError('The Adzuna reply could not be read', { message: `${body.length} characters` });
           resolve({ __CLASS__: '', results: [], count: 0, error: 'Invalid JSON response' });
         }
       });
@@ -72,7 +73,7 @@ function adzunaRequest(path: string): Promise<AdzunaAPIResponse> {
 
     req.setTimeout(15000, () => req.destroy(new Error('JOB_PROVIDER_TIMEOUT')));
     req.on('error', (err) => {
-      console.error('[Adzuna API] Request error:', err.message);
+      reportError('[Adzuna API] Request error', err);
       reject(err);
     });
     req.end();

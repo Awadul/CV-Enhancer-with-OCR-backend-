@@ -4,6 +4,7 @@ import { AccessRequest, jobSearches } from '../middleware/aiAccess';
 import { bypassLocalCheckLimits } from '../middleware/localCheckLimits';
 import { searchJobs, buildQueryFromCV } from '../utils/jobSearch';
 import { readPublicJobPage, extractStructuredJob } from '../utils/publicJobPage';
+import { reportError } from '../utils/errorReports';
 
 /** Signed-in searches count toward the plan's daily limit. Guests have only the route's rate limit. */
 export const createSearchJobsHandler = (quota = jobSearches) => async (req: AccessRequest, res: Response) => {
@@ -58,7 +59,7 @@ export const createSearchJobsHandler = (quota = jobSearches) => async (req: Acce
 
     res.json({ status: 'OK', data: sanitized, source: 'Adzuna', fetched_at: new Date().toISOString(), country: country || 'us', ...(usage && { searches_used: usage.used }) });
   } catch (error) {
-    console.error('Error in job search:', error);
+    reportError('Error in job search', error);
     res.status(503).json({ message: 'Job search is temporarily unavailable. Please try again later or contact support if this continues.', code: 'JOB_SEARCH_UNAVAILABLE' });
   }
 };
@@ -78,5 +79,5 @@ export async function extractFromUrlHandler(req: Request, res: Response) {
 export async function remoteJobsHandler(req:Request,res:Response){
  const {query,location=''}=req.body||{};
  if(typeof query!=='string'||!query.trim()||query.length>200||typeof location!=='string'||location.length>120)return res.status(400).json({message:'Enter a role or skill under 200 characters and an optional location under 120.'});
- try{return res.json(await searchRemoteJobs(query.trim(),location.trim()));}catch{return res.status(503).json({message:'The remote job feed is unavailable. You can still import a job link or paste a posting.'});}
+ try{return res.json(await searchRemoteJobs(query.trim(),location.trim()));}catch(error){reportError('Error in remote job search', error);return res.status(503).json({message:'The remote job feed is unavailable. You can still import a job link or paste a posting.'});}
 }

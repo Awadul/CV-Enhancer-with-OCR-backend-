@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { sendToOpenAIForTrimToOnePage } from '../utils/openaiClient';
 import { supportedCvEdits } from '../utils/supportedCvEdits';
 import { sendIfBusy } from '../utils/aiClient';
+import { reportError } from '../utils/errorReports';
 
 export const createTrimController = (generate: typeof sendToOpenAIForTrimToOnePage = sendToOpenAIForTrimToOnePage) => async (req: Request, res: Response) => {
   const { cvData, maxPages } = req.body;
@@ -14,7 +15,7 @@ export const createTrimController = (generate: typeof sendToOpenAIForTrimToOnePa
     const { fixedCvData, ...rest } = supportedCvEdits(original, proposed, result.changes, '', 'trim');
     return res.json({ trimmedCvData: fixedCvData, ...rest });
   } catch (error) {
-    console.error('Error trimming resume:', (error as Error).message);
+    reportError('Error trimming resume', error);
     if (sendIfBusy(error, res)) return;
     return res.status(502).json({ message: 'We could not trim this CV. Your CV has not been changed. Please try again.' });
   }

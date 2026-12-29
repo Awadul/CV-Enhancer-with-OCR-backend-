@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { Router } from 'express';
+import { reportError } from '../utils/errorReports';
 
 const READY_CACHE_MS = 15_000;
 const DATABASE_TIMEOUT_MS = 5_000;
@@ -31,7 +32,7 @@ export function createHealthRouter(checkDatabase: () => Promise<void> = readData
     // One shared check at a time, so a public endpoint cannot be used to flood the database.
     if (!latest || now() - latest.at >= READY_CACHE_MS) {
       const ok = checkDatabase().then(() => true, error => {
-        console.error('[health] database check failed:', error instanceof Error ? error.message : error);
+        reportError('[health] database check failed', error);
         return false;
       });
       latest = { at: now(), ok };

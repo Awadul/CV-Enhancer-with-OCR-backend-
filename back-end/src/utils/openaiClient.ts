@@ -1,6 +1,7 @@
 import { createAIClient } from './aiClient';
 import { statedIn } from './supportedCvEdits';
 import { TAILOR_PROMPT } from './tailorPrompt';
+import { reportError } from './errorReports';
 
 export const sendToOpenAI = async (content: string) => {
   const startTime = Date.now();
@@ -257,7 +258,8 @@ Rules:
 
   try {
     return JSON.parse(raw);
-  } catch {
+  } catch (error) {
+    reportError('The AI reply could not be read', error);
     return {
       keywordGaps: [],
       contentSuggestions: [],
@@ -335,7 +337,8 @@ Rules:
 
   try {
     return JSON.parse(raw);
-  } catch {
+  } catch (error) {
+    reportError('The AI reply could not be read', error);
     return { suggestions: [], _raw: raw };
   }
 };
@@ -595,7 +598,8 @@ Rules:
 
   try {
     return JSON.parse(raw);
-  } catch {
+  } catch (error) {
+    reportError('The AI reply could not be read', error);
     return { matchPercentage: 0, matchedSkills: [], missingSkills: [], recommendedSkills: [], _raw: raw };
   }
 };
@@ -667,7 +671,8 @@ Rules:
 
   try {
     return JSON.parse(raw);
-  } catch {
+  } catch (error) {
+    reportError('The AI reply could not be read', error);
     return { categories: [], _raw: raw };
   }
 };
@@ -732,7 +737,8 @@ Rules:
 
   try {
     return JSON.parse(raw);
-  } catch {
+  } catch (error) {
+    reportError('The AI reply could not be read', error);
     return {
       range: { min: 0, max: 0, median: 0, currency: 'USD' },
       factors: [],
@@ -871,7 +877,8 @@ Rules:
 
   try {
     return JSON.parse(raw);
-  } catch {
+  } catch (error) {
+    reportError('The AI reply could not be read', error);
     return {
       tree: { name: '', attributes: { salaryRange: '', timeline: '', skills: [], importance: 'current', summary: '' }, children: [] },
       currentSummary: '',
@@ -936,7 +943,8 @@ Rules:
 
   try {
     return JSON.parse(raw);
-  } catch {
+  } catch (error) {
+    reportError('The AI reply could not be read', error);
     return { comparisons: [], bestValue: '', recommendation: '', _raw: raw };
   }
 };
@@ -999,7 +1007,8 @@ Rules:
 
   try {
     return JSON.parse(raw);
-  } catch {
+  } catch (error) {
+    reportError('The AI reply could not be read', error);
     return { roundType, questions: [], _raw: raw };
   }
 };
@@ -1061,7 +1070,8 @@ Evaluate this answer and provide feedback.`,
 
   try {
     return JSON.parse(raw);
-  } catch {
+  } catch (error) {
+    reportError('The AI reply could not be read', error);
     return { score: 0, maxScore: 10, strengths: [], improvements: [], feedback: '', betterAnswer: '', _raw: raw };
   }
 };
@@ -1134,7 +1144,8 @@ Write the two cover letter variants (formal and conversational) for this candida
   let parsed: Record<string, string> = {};
   try {
     parsed = JSON.parse(raw);
-  } catch {
+  } catch (error) {
+    reportError('The AI reply could not be read', error);
     parsed = {};
   }
 
@@ -1207,7 +1218,8 @@ Rules:
 
   try {
     return JSON.parse(raw);
-  } catch {
+  } catch (error) {
+    reportError('The AI reply could not be read', error);
     return {
       keywordGaps: [],
       contentSuggestions: [],
@@ -1288,7 +1300,8 @@ Rules:
 
   try {
     return JSON.parse(raw);
-  } catch {
+  } catch (error) {
+    reportError('The AI reply could not be read', error);
     return {
       overallScore: 0,
       completeness: { score: 0, missingFields: [], presentFields: [] },
@@ -1330,7 +1343,8 @@ export const sendToOpenAIForCVTailor = async (
 
   try {
     return JSON.parse(raw);
-  } catch {
+  } catch (error) {
+    reportError('The AI reply could not be read', error);
     return { summary: '', suggestions: [] };
   }
 };
@@ -1442,7 +1456,8 @@ Rules:
 
   try {
     return JSON.parse(raw);
-  } catch {
+  } catch (error) {
+    reportError('The AI reply could not be read', error);
     return {
       overallMatchScore: 0,
       totalJDKeywords: 0,
@@ -1544,7 +1559,8 @@ Return strict JSON only matching this schema:
       return parsed;
     }
     throw new Error('Incomplete structure');
-  } catch {
+  } catch (error) {
+    reportError('The AI reply could not be read', error);
     // Deterministic fallback derived from layout summary
     const sections = Array.isArray(layoutSummary.sections) ? layoutSummary.sections : [];
     const expSection = sections.find((s: Record<string, unknown>) => s.id === 'experience');
@@ -1656,7 +1672,8 @@ Generate bios for each combination of format and tone requested.`,
   let parsed: { bios?: BioVariant[] } = {};
   try {
     parsed = JSON.parse(raw);
-  } catch {
+  } catch (error) {
+    reportError('The AI reply could not be read', error);
     parsed = {};
   }
 

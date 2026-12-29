@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { sendToOpenAIForResumePolish } from '../utils/openaiClient';
 import { unsupportedEdit } from '../utils/supportedCvEdits';
 import { sendIfBusy } from '../utils/aiClient';
+import { reportError } from '../utils/errorReports';
 
 /** Drop malformed edits and edits that claim something the CV does not say. */
 export function supportedPolishSuggestions(result: any, cvData: Record<string, unknown>) {
@@ -26,7 +27,7 @@ export const polishResume = async (req: Request, res: Response) => {
 
     res.json({ suggestions: supportedPolishSuggestions(result, cvData) });
   } catch (error) {
-    console.error('Error polishing resume:', error);
+    reportError('Error polishing resume', error);
     if (sendIfBusy(error, res)) return;
     res.status(500).json({ message: 'Something went wrong on our side. Please try again.' });
   }
