@@ -1,9 +1,11 @@
 import { Request, Response, NextFunction } from 'express';
 import fs from 'fs';
+import { AccessRequest } from './aiAccess';
 import { rateLimiter } from './rateLimiter';
 
 /**
- * Guards for billable AI routes that have no database-backed monthly quota.
+ * Short-term guards for billable AI routes. The monthly plan quota is separate and lives in
+ * the database (see requireAiQuota).
  *
  * Both limiters are shared by every route that uses them, so the allowance is
  * per account across all of these tools rather than per tool. They live in
@@ -73,4 +75,22 @@ export function validateAiRequest(req: Request, res: Response, next: NextFunctio
     if (req.file?.path) fs.unlink(req.file.path, () => undefined);
     return res.status(400).json({ message: error instanceof SyntaxError ? 'cvData contains invalid JSON.' : (error as Error).message });
   }
+}
+
+/** Reject an incomplete request before it uses up part of the monthly quota. */
+export function requireFields(...fields: string[]) {
+  return (req: Request, res: Response, next: NextFunction) => {
+    const missing = fields.find(field => typeof req.body[field] === 'string' ? !req.body[field].trim() : !req.body[field]);
+    return missing ? res.status(400).json({ message: `${missing} is required.` }) : next();
+  };
+}
+
+export function requireProfile(req: Request, res: Response, next: NextFunction) {
+  if (req.file || req.body.profileText?.trim()) return next();
+  return res.status(400).json({ message: 'profileText or a file is required.' });
+}
+
+/** Signed-in accounts use their plan's monthly allowance; the per-IP limit covers everyone else. */
+export function onlyWhenSignedIn(guard: (req: AccessRequest, res: Response, next: NextFunction) => unknown) {
+  return (req: AccessRequest, res: Response, next: NextFunction) => req.userId ? guard(req, res, next) : next();
 }

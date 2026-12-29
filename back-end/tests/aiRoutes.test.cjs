@@ -8,7 +8,7 @@ const express = require('express');
 for (const key of ['OPENAI_API_KEY', 'SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY']) delete process.env[key];
 process.env.NODE_ENV = 'test';
 const router = require('../dist/routes/fileRoutes.js').default;
-const { validateAiRequest, limitAiUser, AI_BURST_LIMIT } = require('../dist/middleware/aiRequest.js');
+const { validateAiRequest, limitAiUser, requireFields, requireProfile, onlyWhenSignedIn, AI_BURST_LIMIT } = require('../dist/middleware/aiRequest.js');
 const { rateLimiter } = require('../dist/middleware/rateLimiter.js');
 const { createBulletController } = require('../dist/controllers/bulletController.js');
 const { supportedPolishSuggestions } = require('../dist/controllers/resumePolishController.js');
@@ -53,13 +53,46 @@ test('AI routes reject anonymous callers', async () => {
     assert.equal(res.status, 401, route);
   }
 });
+test('every paid AI route checks its input and rate limit before reserving its own monthly quota', () => {
+  const source = fs.readFileSync(path.join(__dirname, '../src/routes/fileRoutes.ts'), 'utf8');
+  const quotas = {
+    '/cover-letter/generate': 'cover_letter', '/resume/polish': 'resume_polish', '/skills/gap': 'skill_gap',
+    '/interview/prep': 'interview_prep', '/interview/simulate': 'interview_simulation', '/interview/feedback': 'interview_feedback',
+    '/salary/insights': 'salary', '/salary/compare': 'salary', '/career/roadmap': 'career_roadmap', '/linkedin/analyze': 'linkedin',
+    '/ats/keyword-optimize': 'keyword_scan',
+  };
+  for (const [route, feature] of Object.entries(quotas)) {
+    const line = source.split('\n').find(item => item.includes(`'${route}'`));
+    const order = ['Auth|requireAiUser', 'validateAiRequest', 'requireFields|requireProfile', `requireAiQuota\\('${feature}'\\)`].map(step => line.search(new RegExp(step)));
+    assert.ok(order.every((at, i) => at > 0 && (i === 0 || at > order[i - 1])), route);
+    assert.ok(line.indexOf('limitAiUser') > 0 && line.indexOf('limitAiUser') < order[3], route);
+  }
+});
+test('an incomplete request is refused before it can use the monthly quota', () => {
+  const run = (guard, req) => { const res = response(); let passed = false; guard(req, res, () => { passed = true; }); return passed ? 200 : res.code; };
+  const guard = requireFields('cvData', 'jobTitle');
+  assert.equal(run(guard, { body: { cvData: { summary: 'x' }, jobTitle: 'Engineer' } }), 200);
+  for (const body of [{}, { cvData: { summary: 'x' } }, { cvData: { summary: 'x' }, jobTitle: '  ' }]) assert.equal(run(guard, { body }), 400);
+  assert.equal(run(requireProfile, { body: {} }), 400);
+  assert.equal(run(requireProfile, { body: { profileText: 'About me' } }), 200);
+  assert.equal(run(requireProfile, { body: {}, file: { path: 'x' } }), 200);
+});
+test('only signed-in keyword scans use the monthly quota', () => {
+  let reserved = 0;
+  const guard = onlyWhenSignedIn((req, res, next) => { reserved++; next(); });
+  guard({ body: {} }, response(), () => {}); assert.equal(reserved, 0);
+  guard({ userId: 'a', body: {} }, response(), () => {}); assert.equal(reserved, 1);
+});
 test('retired endpoints are gone', async () => {
   for (const route of ['/file/ats-score', '/file/ats-optimize']) assert.equal((await post(route)).status, 404);
 });
-test('public keyword scan allows one anonymous request, and invalid input does not spend it', async () => {
+test('public keyword scan allows one anonymous request, and incomplete input does not spend it', async () => {
   assert.equal((await post('/ats/keyword-optimize', { cvData: [] })).status, 400);
-  assert.equal((await post('/ats/keyword-optimize', {})).status, 400); // passes the guards, stopped by the controller
-  assert.equal((await post('/ats/keyword-optimize', {})).status, 429);
+  assert.equal((await post('/ats/keyword-optimize', {})).status, 400);
+  const scan = { cvData: { summary: 'Engineer' }, jobDescription: 'Engineer wanted' };
+  const original = console.error; console.error = () => {};
+  try { assert.equal((await post('/ats/keyword-optimize', scan)).status, 500); } finally { console.error = original; } // no provider key in tests
+  assert.equal((await post('/ats/keyword-optimize', scan)).status, 429);
 });
 test('per-user limits follow the account, not the network', () => {
   const limiter = rateLimiter({ perUser: true, limit: 1, windowMs: 60000 });
