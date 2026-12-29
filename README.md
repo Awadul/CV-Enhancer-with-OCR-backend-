@@ -58,6 +58,7 @@ Routes are served under `/api` and, for older clients, at the root.
 | Jobs | `POST /jobs/search`, `/jobs/remote`, `/jobs/extract` | Public, rate limited |
 | Export | `POST /pdf/generate` | Public, rate limited, one render at a time |
 | Reviews and account | `/reviews/*`, `/support/requests`, `/account`, `/account/export` | See [`trustRoutes.ts`](back-end/src/routes/trustRoutes.ts) |
+| Health | `GET /health`, `/health/ready` | Public. `/health` shows the process is up and which commit runs; `/health/ready` also checks the database |
 | Billing | `/stripe/*` | See [`stripeRoutes.ts`](back-end/src/routes/stripeRoutes.ts) |
 
 The account limit is 10 requests a minute and 100 a day, shared across the tools that use it.

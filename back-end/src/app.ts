@@ -5,6 +5,7 @@ import cors from 'cors';
 import fileRoutes from './routes/fileRoutes';
 import stripeRoutes from './routes/stripeRoutes';
 import trustRoutes from './routes/trustRoutes';
+import healthRoutes from './routes/healthRoutes';
 import { deleteAllFilesInUploads, scheduleDailyUploadsCleanup } from './utils/fileCleanup';
 
 const app = express();
@@ -29,6 +30,7 @@ app.use(express.urlencoded({ limit: '5mb', extended: true }));
 
 app.use(express.static(path.join(__dirname, '../public')));
 
+app.use('/api', healthRoutes);
 app.use('/api', fileRoutes);
 app.use('/api', stripeRoutes);
 app.use('/api', trustRoutes);
