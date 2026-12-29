@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { unsupportedEdit } from '../utils/supportedCvEdits';
+import { overstatesRole, unsupportedEdit } from '../utils/supportedCvEdits';
 import { sendToOpenAIForCVTailor } from '../utils/openaiClient';
 
 export const tailorCV = async (req: Request, res: Response) => {
@@ -26,7 +26,7 @@ export const tailorCV = async (req: Request, res: Response) => {
     const suggestions = result.suggestions.slice(0, 12).filter((entry: any) => entry &&
       ['experience', 'projects', 'skills'].includes(entry.section) &&
       Number.isInteger(entry.itemIndex) && entry.itemIndex >= 0 && entry.itemIndex < 200 &&
-      ['field', 'current', 'improved', 'reason', 'itemLabel'].every(key => typeof entry[key] === 'string' && entry[key].length <= 6000) && !unsupportedEdit(entry.current, entry.improved, jobDescription));
+      ['field', 'current', 'improved', 'reason', 'itemLabel'].every(key => typeof entry[key] === 'string' && entry[key].length <= 6000) && !overstatesRole(entry.current, entry.improved) && !unsupportedEdit(entry.current, entry.improved, jobDescription));
     const summary = unsupportedEdit(JSON.stringify(cvData), result.summary, jobDescription) ? (typeof cvData.summary === 'string' ? cvData.summary : '') : result.summary.slice(0,6000);
     res.json({ summary, suggestions, allowance: res.locals.tailoringAllowance });
   } catch (error) {

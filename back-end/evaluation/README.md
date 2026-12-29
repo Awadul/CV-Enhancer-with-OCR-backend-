@@ -17,4 +17,4 @@ The product promises that AI edits do not invent experience. A language model ca
 
 ## Measuring the real model
 
-`npm run eval:live -- --confirm-cost --cases 5` sends real, paid requests to OpenAI and writes `live-results.json`. It has not been run yet. Someone must read the edits it returns, because the check cannot grade its own mistakes.
+`npm run eval:live -- --confirm-cost --cases 5` sends real requests to the configured AI provider, which may cost money, and writes `live-results.json`. It has not been run yet. Someone must read the edits it returns, because the check cannot grade its own mistakes.

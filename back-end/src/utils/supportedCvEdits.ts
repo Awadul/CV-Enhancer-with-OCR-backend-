@@ -30,7 +30,7 @@ const CLAIMS = [
   /\bminimi[sz]/i, /\bsav(?:ed|ing|ings)\b/i, /\beliminat/i, /\bexceed/i, /\boutperform/i, /\b(?:grew|growth|growing)\b/i, /\bresult(?:ing|ed)\b/i,
   /\bautomat/i, /\bcut(?:ting)?\b/i, /\befficien/i, /\bproductiv/i, /\b(?:led|lead|leads|leading|leader|leadership)\b/i, /\bmanag/i, /\bspearhead/i, /\bdirect(?:ed|ing)\b/i,
   /\bsupervis/i, /\b(?:oversaw|oversee|overseeing)\b/i, /\bhead(?:ed|ing)\b/i, /\borchestrat/i, /\bmentor/i, /\bfound(?:ed|er)\b/i, /\bpioneer/i,
-  /\bexpert/i, /\bcertif/i, /\blicen[cs]/i, /\baward/i, /\bsenior\b/i, /\bfluent/i, /\bscalab/i, /\bsecur(?:e|ed|ity|ing)\b/i, /\baccessib/i, /\bproduction\b/i,
+  /\bexpert/i, /\bcertif/i, /\blicen[cs]/i, /\baward/i, /\bsenior\b/i, /\bfluent/i, /\bensur/i, /\bscalab/i, /\bsecur(?:e|ed|ity|ing)\b/i, /\baccessib/i, /\bproduction\b/i,
 ];
 
 const numbersIn = (value: string) => (value.match(/\d+(?:[.,]\d+)*%?/g) || []).map(number => number.replace(/,(?=\d{3})/g, ''));
@@ -58,6 +58,10 @@ export function unsupportedEdit(evidence: string, proposed: string, jobDescripti
   if (lettersOf(proposed).some(word => /[^\u0000-\u024f]/.test(word) && !original.has(word))) return 'This wording could not be checked against your CV.';
   return null;
 }
+
+const HELPED = /\b(?:helped|helping|assist|supported|supporting|contribut|involved|participat|took part|part of)/i;
+/** One line only: "Helped enter orders" must not become "Entered orders". */
+export const overstatesRole = (line: string, proposed: string) => HELPED.test(line) && !HELPED.test(proposed);
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 function dateKey(value: unknown): string | null {
