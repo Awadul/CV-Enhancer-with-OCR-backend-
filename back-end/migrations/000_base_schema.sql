@@ -138,7 +138,7 @@ CREATE TABLE IF NOT EXISTS user_usage (
   resumeProjects INT DEFAULT 0,
   coverLettersPerMonth INT DEFAULT 0,
   networkContacts INT DEFAULT 0,
-  bios_per_month INT DEFAULT 0,
+  bios_per_month INT NOT NULL DEFAULT 0,
   last_reset DATE DEFAULT CURRENT_DATE,
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );

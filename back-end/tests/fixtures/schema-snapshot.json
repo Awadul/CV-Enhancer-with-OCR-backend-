@@ -160,7 +160,7 @@
     "user_subscriptions.updated_at timestamptz default now()",
     "user_subscriptions.user_id uuid",
     "user_usage.atsscanspermonth int4 default 0",
-    "user_usage.bios_per_month int4 default 0",
+    "user_usage.bios_per_month int4 not null default 0",
     "user_usage.coverletterspermonth int4 default 0",
     "user_usage.id uuid not null default gen_random_uuid()",
     "user_usage.interviewspermonth int4 default 0",
