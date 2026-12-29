@@ -5,10 +5,14 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.limitAiUser = exports.AI_DAILY_LIMIT = exports.AI_BURST_LIMIT = void 0;
 exports.validateAiRequest = validateAiRequest;
+exports.requireFields = requireFields;
+exports.requireProfile = requireProfile;
+exports.onlyWhenSignedIn = onlyWhenSignedIn;
 const fs_1 = __importDefault(require("fs"));
 const rateLimiter_1 = require("./rateLimiter");
 /**
- * Guards for billable AI routes that have no database-backed monthly quota.
+ * Short-term guards for billable AI routes. The monthly plan quota is separate and lives in
+ * the database (see requireAiQuota).
  *
  * Both limiters are shared by every route that uses them, so the allowance is
  * per account across all of these tools rather than per tool. They live in
@@ -80,4 +84,20 @@ function validateAiRequest(req, res, next) {
             fs_1.default.unlink(req.file.path, () => undefined);
         return res.status(400).json({ message: error instanceof SyntaxError ? 'cvData contains invalid JSON.' : error.message });
     }
+}
+/** Reject an incomplete request before it uses up part of the monthly quota. */
+function requireFields(...fields) {
+    return (req, res, next) => {
+        const missing = fields.find(field => typeof req.body[field] === 'string' ? !req.body[field].trim() : !req.body[field]);
+        return missing ? res.status(400).json({ message: `${missing} is required.` }) : next();
+    };
+}
+function requireProfile(req, res, next) {
+    if (req.file || req.body.profileText?.trim())
+        return next();
+    return res.status(400).json({ message: 'profileText or a file is required.' });
+}
+/** Signed-in accounts use their plan's monthly allowance; the per-IP limit covers everyone else. */
+function onlyWhenSignedIn(guard) {
+    return (req, res, next) => req.userId ? guard(req, res, next) : next();
 }

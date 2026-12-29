@@ -14,6 +14,8 @@ let ownVersion;
 const cvSql = await readFile(new URL('../migrations/20261014_cv_versions.sql', import.meta.url), 'utf8');
 const quotaSql = await readFile(new URL('../migrations/20261014_ai_feature_usage.sql', import.meta.url), 'utf8');
 const legacySql = await readFile(new URL('../migrations/20261014_legacy_usage_alignment.sql', import.meta.url), 'utf8');
+const planSql = await readFile(new URL('../migrations/20261229_ai_plan_quotas.sql', import.meta.url), 'utf8');
+const { AI_PLAN_LIMITS } = createRequire(import.meta.url)('../dist/utils/aiPlanLimits.js');
 const {buildMigrationBundle}=createRequire(import.meta.url)('../scripts/build-migration-bundle.cjs');
 
 async function asRole(role, user, action) {
@@ -189,4 +191,41 @@ test('ATS reservation atomically uses the legacy counter without double charging
 });
 test('browser callers cannot reserve ATS counters directly',async()=>{
   await assert.rejects(asRole('authenticated',owner,tx=>tx.query('SELECT public.reserve_ats_usage($1)',[owner])),{code:'42501'});
+});
+
+// These run last: applying the older quota file again would put its narrower function back.
+test('the plan quota migration is rerunnable and keeps existing counts', async () => {
+  const count = async () => (await db.query('SELECT count(*)::int AS rows, sum(used)::int AS used FROM public.ai_feature_usage')).rows[0];
+  const before = await count();
+  assert.ok(before.used > 0);
+  await db.exec(planSql); await db.exec(planSql);
+  assert.deepEqual(await count(), before);
+});
+test('the database limits match the limits in the code for every plan and feature', async () => {
+  for (const [feature, plans] of Object.entries(AI_PLAN_LIMITS)) for (const [plan, limit] of Object.entries(plans)) {
+    const { rows } = await db.query('SELECT public.ai_feature_limit($1, $2) AS value', [plan, feature]);
+    assert.equal(rows[0].value, limit, `${plan} ${feature}`);
+  }
+  assert.equal((await db.query("SELECT public.ai_feature_limit('premium', 'unknown') AS value")).rows[0].value, null);
+});
+test('each plan can use exactly the tools it includes', async () => {
+  const fresh = randomUUID();
+  await db.query('INSERT INTO auth.users(id, email) VALUES ($1, $2)', [fresh, `${fresh}@example.test`]);
+  for (const [user, plan] of [[fresh, 'starter'], [trial, 'pro'], [premium, 'premium'], [expired, 'starter'], [canceled, 'starter']]) {
+    for (const [feature, plans] of Object.entries(AI_PLAN_LIMITS)) {
+      const result = await reserve(user, feature);
+      if (plans[plan] === 0) assert.deepEqual(result, { allowed: false, reason: 'plan' }, `${plan} ${feature}`);
+      else assert.equal(result.allowed, true, `${plan} ${feature}`);
+    }
+  }
+  for (let used = 2; used <= 3; used++) assert.equal((await reserve(fresh, 'interview_prep')).used, used);
+  assert.deepEqual(await reserve(fresh, 'interview_prep'), { allowed: false, reason: 'quota' });
+  assert.equal((await reserve(fresh, 'keyword_scan')).allowed, true, 'counters are separate');
+});
+test('browser roles cannot read plan limits or reserve the new features', async () => {
+  for (const role of ['anon', 'authenticated']) {
+    await assert.rejects(asRole(role, owner, tx => tx.query("SELECT public.ai_feature_limit('pro', 'salary')")), { code: '42501' });
+    await assert.rejects(asRole(role, owner, tx => tx.query("SELECT public.reserve_ai_feature_usage($1, 'salary')", [owner])), { code: '42501' });
+  }
+  for (const feature of ['unknown', null]) await assert.rejects(reserve(owner, feature), { code: 'P0001' });
 });

@@ -1,7 +1,9 @@
 import { bypassLocalCheckLimits } from './localCheckLimits';
 import { Request, Response, NextFunction } from 'express';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { AiFeature } from '../utils/aiPlanLimits';
 
+/** Features whose whole request body is checked by validateAiInput. */
 type Feature = 'bios' | 'ats_fix' | 'resume_trim';
 export type AccessRequest = Request & { userId?: string; userEmail?: string };
 
@@ -33,7 +35,7 @@ export function createAiAccess(getSupabase: typeof getClient = getClient) {
     }
   };
 
-  const reserveQuota = (feature: Feature) => async (req: AccessRequest, res: Response, next: NextFunction) => {
+  const reserveQuota = (feature: AiFeature) => async (req: AccessRequest, res: Response, next: NextFunction) => {
     if (!req.userId) return res.status(401).json({ message: 'Sign in to use this AI feature.' });
     if (bypassLocalCheckLimits(req)) return next();
     try {
