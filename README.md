@@ -83,7 +83,7 @@ The API listens on `http://localhost:7000`.
 | `AI_MODEL` | Optional. Replaces the default model of the first provider set |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Sign-in checks and quotas |
 | `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | Country job search |
-| `STRIPE_*`, `FRONTEND_ORIGIN` | Billing |
+| `STRIPE_*`, `FRONTEND_ORIGIN` | Billing. In Stripe’s customer portal settings, turn on **Switch plan** and add the Pro and Premium prices. It is off by default, and without it paying customers can’t change plan |
 | `ENABLE_OCR` | Reading scanned PDFs through `/file/upload` |
 | `TRUST_PROXY_HOPS` | Correct client IPs behind a proxy. Wrong values make guests share one limit |
 | `LOCAL_DISABLE_CHECK_LIMITS` | Skipping usage limits on localhost |
@@ -122,6 +122,7 @@ The build compiles TypeScript and installs Chrome inside the project directory s
 
 ## Known limitations
 
+- Cover letters are checked too, but their sentences are pointed out rather than withheld, and only in English.
 - The claim check is conservative word and number matching. It does not prove an edit is true, so user review is still required.
 - The CV readiness score is a rule-based checklist, not the score of any real applicant tracking system. Its keyword extraction is a heuristic and supports English only.
 - IP and account rate limits are held in memory. They reset on restart and are not shared between instances. Database quotas are not affected.

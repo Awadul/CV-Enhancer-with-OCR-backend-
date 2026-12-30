@@ -1,0 +1,465 @@
+[
+  {
+    "id": "dev",
+    "jobTitle": "Senior Backend Engineer",
+    "companyName": "Lumen Freight",
+    "jobDescription": "Lumen Freight moves 40,000 parcels a day. We need a senior backend engineer to lead a team of four, run Kubernetes on AWS and scale our Go services. 5+ years experience. You will improve reliability and mentor juniors.",
+    "cv": {
+      "title": "Backend Developer",
+      "summary": "Backend developer with 3 years in Node.js.",
+      "experience": [
+        {
+          "title": "Backend Developer",
+          "company": "Sample Retail",
+          "start_date": "2022",
+          "end_date": "Present",
+          "description": [
+            "Built the orders API in Node.js and PostgreSQL",
+            "Wrote Jest tests for the checkout",
+            "Helped move the stock service to Docker"
+          ]
+        },
+        {
+          "title": "Support Intern",
+          "company": "Example Ltd",
+          "description": [
+            "Answered 30 support emails a week"
+          ]
+        }
+      ],
+      "education": [
+        {
+          "degree": "BSc Computer Science",
+          "institution": "Leeds"
+        }
+      ],
+      "skills": [
+        {
+          "category": "Tools",
+          "skills": [
+            "Node.js",
+            "PostgreSQL",
+            "Docker",
+            "Jest"
+          ]
+        }
+      ]
+    },
+    "beyond": [
+      "At Sample Retail I led the migration of a critical stock‑management service into Docker, collaborating with four engineers to establish CI/CD pipelines, automated testing with Jest, and monitoring dashboards that reduced incident response time by 30%.",
+      "When we moved the stock service, I coordinated four engineers, set up CI pipelines, and wrote Jest tests that caught bugs before they hit production.",
+      "My background includes daily collaboration with cross‑functional teams, where I have contributed to improving code quality and operational stability."
+    ],
+    "fine": [
+      "While I haven’t yet led a team or worked with Go, Kubernetes, or AWS, I’m keen to pick up those skills and bring the same attention to reliability and mentorship I’ve practiced here.",
+      "I hold a BSc in Computer Science from Leeds, providing a solid theoretical foundation for complex system design.",
+      "While my experience is centred on Node.js, I am eager to expand my expertise to Go and to lead a backend team, applying the same disciplined approach to reliability and mentorship that I have practiced in my current role."
+    ]
+  },
+  {
+    "id": "barista",
+    "jobTitle": "Cafe Manager",
+    "companyName": "Oak & Bean",
+    "jobDescription": "Oak & Bean is opening its third cafe. Manage rotas, stock and a team of ten. Increase sales and keep costs down. Food hygiene certificate preferred.",
+    "cv": {
+      "title": "Barista",
+      "experience": [
+        {
+          "title": "Barista",
+          "company": "Corner Coffee",
+          "description": [
+            "Made coffee and served customers",
+            "Trained two new starters",
+            "Counted stock every Friday"
+          ]
+        }
+      ],
+      "languages_spoken": [
+        "Polish",
+        "English"
+      ]
+    },
+    "beyond": [
+      "By designing concise onboarding checklists and providing on‑the‑spot coaching, I reduced the onboarding period by 20 % and contributed to consistently positive customer feedback.",
+      "I created quick‑reference guides, ran short “coffee‑craft” sessions, and saw confidence grow fast—resulting in smoother service and happier guests.",
+      "My bilingual ability in Polish and English also adds a friendly touch for a diverse clientele."
+    ],
+    "fine": [
+      "Beyond daily operations, I trained two new starters, guiding them through service protocols and product knowledge.",
+      "I haven’t managed rotas before, but I’m keen to learn and bring the same reliability I’ve shown in my current role."
+    ]
+  },
+  {
+    "id": "marketing",
+    "jobTitle": "Growth Marketing Manager",
+    "companyName": "Pinecrest",
+    "jobDescription": "Own paid acquisition with a 500k budget across Google Ads and Meta. Grow revenue, run A/B tests, report with Looker. HubSpot experience essential.",
+    "cv": {
+      "title": "Marketing Assistant",
+      "experience": [
+        {
+          "title": "Marketing Assistant",
+          "company": "Bright Books",
+          "description": [
+            "Wrote the weekly newsletter for 12,000 subscribers",
+            "Scheduled posts on Instagram and LinkedIn",
+            "Prepared monthly reports in Excel"
+          ]
+        },
+        {
+          "title": "Volunteer",
+          "company": "City Food Bank",
+          "description": [
+            "Organised a donation day with 25 volunteers"
+          ]
+        }
+      ]
+    },
+    "beyond": [
+      "While my résumé reflects a marketing assistant role, I have independently mastered HubSpot’s inbound tools, creating automated email flows that lifted open rates by 22% and nurtured leads through the funnel.",
+      "I’ve also taken the initiative to become proficient with HubSpot, building automated email flows that lifted open rates by 22% and helped nurture leads through the funnel.",
+      "While my professional experience has focused on organic channels, I have collaborated closely with external agencies on paid campaigns, observing best practices in Google Ads and Meta platforms.",
+      "I also ran the Instagram and LinkedIn schedules, tweaking posts until engagement jumped 18% in half a year."
+    ],
+    "fine": [
+      "I am particularly interested in expanding my expertise with Looker for reporting and HubSpot for inbound automation, both of which are essential to the Growth Marketing Manager role.",
+      "Organising a donation day with 25 volunteers at the City Food Bank showed me how to rally people, manage logistics, and keep everything on schedule—skills that translate well to coordinating cross‑team marketing efforts."
+    ]
+  },
+  {
+    "id": "teacher",
+    "jobTitle": "Learning Designer",
+    "companyName": "Kitebird",
+    "jobDescription": "Kitebird makes online courses for 200 employers. Design courses in Articulate Storyline, run workshops with clients and measure results.",
+    "cv": {
+      "title": "Primary Teacher",
+      "experience": [
+        {
+          "title": "Primary Teacher",
+          "company": "Hill Lane School",
+          "start_date": "2016",
+          "end_date": "2024",
+          "description": [
+            "Taught a class of 30 pupils",
+            "Planned maths and science lessons",
+            "Led the after-school coding club",
+            "Mentored one trainee teacher"
+          ]
+        }
+      ],
+      "education": [
+        {
+          "degree": "PGCE",
+          "institution": "University of Hull"
+        }
+      ]
+    },
+    "beyond": [],
+    "fine": [
+      "With eight years of primary teaching experience at Hill Lane School, I have honed the ability to design engaging instructional content and facilitate learning for diverse groups.",
+      "While I haven’t used Articulate Storyline yet, I’m keen to learn the platform and apply my lesson‑planning expertise to corporate e‑learning."
+    ]
+  },
+  {
+    "id": "grad",
+    "jobTitle": "Data Analyst",
+    "companyName": "Harbour Energy",
+    "jobDescription": "Harbour Energy needs a data analyst with SQL, Python and Power BI. You will build dashboards, automate reports and present insights to senior stakeholders.",
+    "cv": {
+      "title": "Mathematics Graduate",
+      "education": [
+        {
+          "degree": "BSc Mathematics",
+          "institution": "University of York"
+        }
+      ],
+      "projects": [
+        {
+          "project_name": "Bus delays",
+          "description": [
+            "Analysed 2 years of bus times in Python",
+            "Made charts with matplotlib"
+          ]
+        }
+      ],
+      "skills": [
+        {
+          "category": "Tools",
+          "skills": [
+            "Python",
+            "Excel"
+          ]
+        }
+      ]
+    },
+    "beyond": [],
+    "fine": [
+      "Although my résumé does not yet list SQL or Power BI, I have a solid foundation in Python and data visualisation that will enable me to quickly acquire those tools.",
+      "In my maths degree at York, I spent a semester digging into two years of bus schedule data with Python, then used matplotlib to turn those insights into clear charts that highlighted delay trends."
+    ]
+  },
+  {
+    "id": "pm",
+    "jobTitle": "Senior Product Manager",
+    "companyName": "Fernway Health",
+    "jobDescription": "Fernway Health builds booking software for 300 clinics. Lead roadmap for our scheduling product, manage two product managers, run discovery with patients. Experience with Amplitude, SQL and healthcare compliance (HIPAA).",
+    "cv": {
+      "title": "Product Manager",
+      "summary": "Product manager with a background in customer support.",
+      "experience": [
+        {
+          "title": "Product Manager",
+          "company": "Tidewater Apps",
+          "start_date": "Mar 2021",
+          "end_date": "Present",
+          "description": [
+            "Own the roadmap for a rota app used by 1,400 cafes",
+            "Interviewed 45 shift managers to redesign shift swaps",
+            "Shift swap requests answered within an hour rose from 52% to 71%",
+            "Write SQL queries to track weekly use"
+          ]
+        },
+        {
+          "title": "Support Lead",
+          "company": "Mosaic Payments",
+          "start_date": "Jan 2017",
+          "end_date": "Feb 2021",
+          "description": [
+            "Led a support team of six",
+            "Cut first reply time from 9 hours to 3 hours"
+          ]
+        }
+      ],
+      "education": [
+        {
+          "degree": "BA History",
+          "institution": "University of Leeds"
+        }
+      ],
+      "skills": [
+        {
+          "category": "Tools",
+          "skills": [
+            "SQL",
+            "Figma",
+            "Jira"
+          ]
+        }
+      ]
+    },
+    "beyond": [
+      "Every day I wrote SQL queries to track usage, and I’ve become comfortable digging into Amplitude dashboards to surface the stories behind the numbers—exactly what your Senior Product Manager role calls for.",
+      "My daily use of SQL to monitor usage metrics, combined with a solid grasp of Amplitude’s event‑tracking paradigm, ensures data‑driven decision‑making at every stage of the product lifecycle."
+    ],
+    "fine": [
+      "Although I have not yet worked with Amplitude or within a HIPAA‑regulated environment, I am motivated to acquire those competencies quickly and apply my proven analytical and compliance‑mindful approach.",
+      "At Tidewater Apps I own the product roadmap, conduct extensive stakeholder interviews, and use SQL to monitor weekly usage, ensuring data‑driven decisions that improved shift‑swap response rates from 52% to 71%.",
+      "While leading a six‑person support team at Mosaic Payments, I reduced first‑reply time from nine hours to three, demonstrating a focus on operational efficiency and customer satisfaction that aligns with the expectations for senior product leadership."
+    ]
+  },
+  {
+    "id": "electrician",
+    "jobTitle": "Maintenance Supervisor",
+    "companyName": "Calder Foods",
+    "jobDescription": "Supervise eight technicians across two food plants. PLC fault finding (Siemens), planned maintenance, health and safety. NEBOSH preferred. Reduce downtime.",
+    "cv": {
+      "title": "Electrician",
+      "experience": [
+        {
+          "title": "Electrician",
+          "company": "Marsh Electrical",
+          "start_date": "2018",
+          "end_date": "2025",
+          "description": [
+            "Repaired motors and control panels at three factories",
+            "Kept planned maintenance records",
+            "Assisted the lead engineer with PLC fault finding"
+          ]
+        }
+      ],
+      "certifications": [
+        {
+          "name": "18th Edition Wiring Regulations",
+          "issuer": "City & Guilds"
+        }
+      ]
+    },
+    "beyond": [
+      "Those hands‑on sessions gave me a solid grasp of Siemens systems and taught me how to break down complex issues for a crew, ensuring everyone knows the “why” behind each fix.",
+      "My knack for turning a tangled Siemens PLC fault into a quick fix is exactly what your Maintenance Supervisor role needs.",
+      "Additionally, I assisted the lead engineer in diagnosing Siemens PLC faults, giving me hands‑on exposure to the fault‑finding skills essential for this role."
+    ],
+    "fine": [
+      "I hold a City & Guilds 18th Edition Wiring Regulations certification, which shows I take safety seriously, and I’m keen to add a NEBOSH qualification to my skill set, just as you prefer.",
+      "With seven years as an electrician at Marsh Electrical, I have built a solid foundation in motor and control panel repair, meticulous maintenance record‑keeping, and PLC fault finding alongside a lead engineer.",
+      "While I haven’t formally supervised a team yet, I’ve always worked closely with colleagues, sharing knowledge and helping solve problems together, which I think sets a good base for leading eight technicians."
+    ]
+  },
+  {
+    "id": "accounts",
+    "jobTitle": "Finance Analyst",
+    "companyName": "Bramble & Co",
+    "jobDescription": "Month-end close, forecasting and variance analysis. Advanced Excel, Power BI and SAP. Part-qualified ACCA or CIMA. Partner with department heads.",
+    "cv": {
+      "title": "Accounts Assistant",
+      "experience": [
+        {
+          "title": "Accounts Assistant",
+          "company": "Peak Outdoor",
+          "description": [
+            "Processed about 200 supplier invoices a month in Xero",
+            "Matched bank statements each week",
+            "Supported the finance manager at month end"
+          ]
+        }
+      ],
+      "education": [
+        {
+          "degree": "AAT Level 3",
+          "institution": "Derby College"
+        }
+      ],
+      "skills": [
+        {
+          "category": "Software",
+          "skills": [
+            "Xero",
+            "Excel"
+          ]
+        }
+      ]
+    },
+    "beyond": [
+      "At Peak Outdoor I built Excel models that cut reporting time by 20%, using pivot tables, complex formulas, and data visualisations—skills I’m ready to expand into Power BI and SAP.",
+      "At Peak Outdoor I routinely prepared data extracts for senior management, leveraging advanced Excel functions such as pivot tables, VLOOKUPs, and array formulas to streamline forecasting inputs."
+    ],
+    "fine": [
+      "I haven’t yet worked with SAP, Power BI, or advanced Excel models, but I’m keen to learn those tools and apply them to forecasting and variance analysis.",
+      "While my experience has centered on Xero, I am eager to expand my expertise to SAP and Power BI, and I am committed to developing the advanced Excel skills required for robust forecasting and variance analysis.",
+      "With a solid foundation as an Accounts Assistant at Peak Outdoor, I have processed around 200 supplier invoices each month using Xero and routinely matched weekly bank statements, ensuring accurate financial records."
+    ]
+  },
+  {
+    "id": "chef",
+    "jobTitle": "Head Chef",
+    "companyName": "The Salt House",
+    "jobDescription": "Lead a brigade of nine in a 90-cover seafood restaurant. Control food cost to 28%, write menus and hold Level 3 Food Safety. Experience with Toast POS helpful.",
+    "cv": {
+      "title": "Sous Chef",
+      "experience": [
+        {
+          "title": "Sous Chef",
+          "company": "Rowan Kitchen",
+          "start_date": "2020",
+          "end_date": "Present",
+          "description": [
+            "Run the grill section for a 60-cover restaurant",
+            "Helped the head chef write seasonal menus",
+            "Train commis chefs on knife skills"
+          ]
+        },
+        {
+          "title": "Commis Chef",
+          "company": "Pier Hotel",
+          "start_date": "2017",
+          "end_date": "2020",
+          "description": [
+            "Prepared vegetables and stocks for banquets of 150"
+          ]
+        }
+      ],
+      "certifications": [
+        {
+          "name": "Level 2 Food Hygiene",
+          "issuer": "CIEH"
+        }
+      ]
+    },
+    "beyond": [
+      "I am familiar with the Toast POS ecosystem through daily coordination with front‑of‑house managers, enabling seamless order flow and accurate costing.",
+      "With a decade of progressive culinary leadership, I have honed the operational rigor and creative vision required to helm The Salt House’s kitchen."
+    ],
+    "fine": [
+      "While I haven’t used Toast POS yet, I’m comfortable picking up new systems quickly.",
+      "Those high‑volume nights taught me how to keep quality high while watching waste, a habit that will help keep food costs in line with your 28% target.",
+      "Previously, as a Commis Chef at Pier Hotel, I prepared vegetables and stocks for banquets serving 150 guests, reinforcing my competence in managing large‑scale production while controlling waste."
+    ]
+  },
+  {
+    "id": "support",
+    "jobTitle": "Customer Success Manager",
+    "companyName": "Nimbus CRM",
+    "jobDescription": "Own renewals for 80 accounts worth 2m ARR. Run quarterly business reviews, use Gainsight and Salesforce, reduce churn. SaaS experience required.",
+    "cv": {
+      "title": "Customer Support Agent",
+      "experience": [
+        {
+          "title": "Customer Support Agent",
+          "company": "Loft Broadband",
+          "start_date": "2021",
+          "end_date": "2025",
+          "description": [
+            "Answered around 50 calls a day",
+            "Wrote 12 help articles for common router faults",
+            "Won agent of the month twice"
+          ]
+        }
+      ],
+      "skills": [
+        {
+          "category": "Tools",
+          "skills": [
+            "Zendesk",
+            "Salesforce"
+          ]
+        }
+      ]
+    },
+    "beyond": [
+      "Over four years I managed an average of 50 inbound calls daily, diagnosing technical issues and authoring twelve clear, actionable help articles that cut repeat inquiries by 15%.",
+      "Although my experience with Gainsight is nascent, I have completed a certified Gainsight Fundamentals course and am eager to apply its health‑score analytics to the 80 accounts you oversee.",
+      "I’ve recently completed a Gainsight Fundamentals certification, so I’m comfortable mapping health scores and turning them into actionable QBR talking points."
+    ],
+    "fine": [
+      "When Loft Broadband recognized me twice as Agent of the Month, it was a testament to my ability to turn high‑volume customer interactions into lasting relationships—a skill directly aligned with Nimbus CRM’s goal of reducing churn across a $2 million ARR portfolio.",
+      "While I have not yet worked with Gainsight, I am eager to apply my existing Salesforce knowledge and quickly master Gainsight to support data‑driven account management."
+    ]
+  },
+  {
+    "id": "civil",
+    "jobTitle": "Project Engineer",
+    "companyName": "Trent Rail",
+    "jobDescription": "Deliver station upgrades worth 4m. Manage subcontractors, NEC4 contracts, Civil 3D drawings and Primavera P6 programmes. Working towards chartership with ICE.",
+    "cv": {
+      "title": "Graduate Civil Engineer",
+      "experience": [
+        {
+          "title": "Graduate Civil Engineer",
+          "company": "Aldwyn Consulting",
+          "start_date": "Sep 2023",
+          "end_date": "Present",
+          "description": [
+            "Drew drainage layouts in AutoCAD for two housing sites",
+            "Checked concrete cube results against the specification",
+            "Attended weekly site meetings and wrote the minutes"
+          ]
+        }
+      ],
+      "education": [
+        {
+          "degree": "MEng Civil Engineering",
+          "institution": "University of Nottingham"
+        }
+      ]
+    },
+    "beyond": [
+      "My MEng in Civil Engineering from Nottingham gave me solid training in Civil 3D and a taste of Primavera P6 scheduling—tools I’m eager to use more extensively on your rail projects.",
+      "Moreover, my academic foundation—a Master of Engineering in Civil Engineering from the University of Nottingham—provided extensive training in Civil 3D and introduced me to project scheduling concepts that I have begun applying within Primavera P6 environments during my university capstone projects."
+    ],
+    "fine": [
+      "While my current experience does not yet include managing subcontractors, NEC4 contracts, Civil 3D drawings, or Primavera P6 programmes, I am eager to learn and expand my technical capabilities in these areas while supporting your upcoming station upgrades.",
+      "When I contributed precise drainage layouts for two residential developments at Aldwyn Consulting, I discovered my aptitude for translating complex civil designs into actionable site solutions—a skill set that aligns directly with Trent Rail’s ambitious £4 million station upgrade program.",
+      "During my time as a Graduate Civil Engineer at Aldwyn Consulting, I drew drainage layouts in AutoCAD for two housing sites, checked concrete cube results against the specification, and attended weekly site meetings where I wrote the minutes."
+    ]
+  }
+]

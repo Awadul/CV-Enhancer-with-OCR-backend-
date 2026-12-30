@@ -712,14 +712,14 @@ Return JSON only with this structure:
 }
 
 Rules:
-- Provide realistic salary ranges based on market data
+- Provide realistic yearly salary ranges based on market data
 - Consider the location (cost of living adjustments)
 - Consider experience level (entry, mid, senior, lead, executive)
 - Include 3-5 factors that affect salary
 - Provide 3-5 actionable negotiation tips
 - Be honest about market demand
 - Note that these are estimates and actual salaries vary
-- Use USD as default currency unless another is specified`,
+- Use the local currency of the location. Use USD only when no location is given`,
       },
       {
         role: 'user',
@@ -922,7 +922,8 @@ Return JSON only with this structure:
 }
 
 Rules:
-- Provide realistic salary data for each location
+- Provide realistic yearly salary data for each location
+- If every location uses the same currency, use it. Otherwise give every range in USD, so the ranges can be compared
 - Consider cost of living differences
 - Note remote work market conditions if relevant
 - Be specific about local market factors`,
@@ -1103,9 +1104,12 @@ Guidelines (apply to BOTH variants):
 - Address the hiring manager professionally (use "Dear Hiring Manager" if no name is provided)
 - Open with a strong hook that connects the candidate's background to the role
 - Highlight 2-3 specific relevant experiences or skills from the CV that match the job requirements
-- Show knowledge of the company and role
+- Say only what the job description says about the company and role
+- Use only facts that are in the CV. Never add a number, tool, qualification, award, result or level of responsibility it does not state, even when the job asks for it
+- Keep each fact with the job or project it belongs to, and keep "helped" or "assisted" as help, not work done alone
+- If the job asks for something the CV does not show, leave it out or say the candidate would like to learn it
 - Close with a confident call to action
-- Keep each variant between 250-350 words
+- Keep each variant between 250-350 words, or shorter when the CV has little to say
 - Do NOT use generic filler phrases like "I am writing to express my interest"
 - Make each sentence count — every line should add value
 - Do NOT include the candidate's name or contact info in the letter body — just the letter content

@@ -20,7 +20,7 @@ export interface SupportedEdits { fixedCvData: Item; changes: CVChange[]; withhe
 const isItem = (value: unknown): value is Item => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
 const plain = (value: unknown) => text(value).toLowerCase().replace(/[^\p{L}\p{N}+#]+/gu, '');
-const lettersOf = (value: string) => value.toLowerCase().match(/[\p{L}][\p{L}\p{N}+#]*/gu) || [];
+export const lettersOf = (value: string) => value.toLowerCase().match(/[\p{L}][\p{L}\p{N}+#]*/gu) || [];
 const stems = (value: string) => new Set(lettersOf(value).map(word => stem(canonical(word))));
 
 const NUMBER_WORDS = /\b(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|hundreds?|thousands?|millions?|billions?|dozens?|half|halved|doubled?|doubling|tripled?|tripling|quadrupled)\b/gi;
@@ -33,7 +33,7 @@ const CLAIMS = [
   /\bexpert/i, /\bcertif/i, /\blicen[cs]/i, /\baward/i, /\bsenior\b/i, /\bfluent/i, /\bensur/i, /\bscalab/i, /\bsecur(?:e|ed|ity|ing)\b/i, /\baccessib/i, /\bproduction\b/i,
 ];
 
-const numbersIn = (value: string) => (value.match(/\d+(?:[.,]\d+)*%?/g) || []).map(number => number.replace(/,(?=\d{3})/g, ''));
+export const numbersIn = (value: string) => (value.match(/\d+(?:[.,]\d+)*%?/g) || []).map(number => number.replace(/,(?=\d{3})/g, ''));
 
 /** Explains why `proposed` goes beyond `evidence`, or returns null when it does not. */
 export function unsupportedEdit(evidence: string, proposed: string, jobDescription = ''): string | null {
@@ -91,7 +91,7 @@ const sameFact = (before: unknown, after: unknown) => {
 };
 
 const NOT_EVIDENCE = new Set(['photo', 'contact', 'links', 'references', 'sectionOrder', 'id', 'type', 'start_date', 'end_date', 'date', 'date_awarded']);
-function evidenceFrom(value: unknown, depth = 0): string[] {
+export function evidenceFrom(value: unknown, depth = 0): string[] {
   if (typeof value === 'string') return value.trim() ? [value] : [];
   if (!value || typeof value !== 'object' || depth > 8) return [];
   if (Array.isArray(value)) return value.flatMap(entry => evidenceFrom(entry, depth + 1));
@@ -105,7 +105,7 @@ export const cvEvidence = (cvData: unknown) => evidenceFrom(cvData).join('\n');
 const PAST = new Map(`built build,wrote write,written write,led lead,ran run,gave give,given give,taught teach,made make,took take,taken take,kept keep,sold sell,grew grow,grown grow,
   held hold,met meet,drove drive,driven drive,oversaw oversee,brought bring,bought buy,won win,sent send,spoke speak,began begin,dealt deal,drew draw,drawn draw,chose choose,fed feed,cut cut`
   .split(',').map(pair => pair.trim().split(' ') as [string, string]));
-const verbStem = (word: string) => {
+export const verbStem = (word: string) => {
   const key = canonical(word), base = stem(PAST.get(key) || key);
   // The shared stem leaves short verbs whole, so "taking" and "moved" are reduced here to match "take" and "move".
   return (base === key ? base.replace(/^([a-z]{2,4})(?:ing|ed)$/, '$1').replace(/([^aeiouls])\1$/, '$1') : base).replace(/e$/, '');
@@ -132,7 +132,7 @@ const WORKING = 'experience experienced background work working worked career ro
 const factWords = (value: string) => [...lettersOf(value).filter(word => word.length > 1 && !LINKING.has(word)).map(word => verbStem(OFTEN[word] || word)), ...numbersIn(value)];
 
 /** Every line of the CV with the job, project or course it belongs to. A group of skills counts as one line. */
-function evidenceLines(value: unknown, context = '', depth = 0): string[] {
+export function evidenceLines(value: unknown, context = '', depth = 0): string[] {
   if (depth > 8) return [];
   if (typeof value === 'string') return value.split('\n').filter(line => line.trim()).map(line => `${line}\n${context}`);
   if (Array.isArray(value)) return value.flatMap(entry => evidenceLines(entry, context, depth + 1));
@@ -145,7 +145,7 @@ function evidenceLines(value: unknown, context = '', depth = 0): string[] {
 
 const PAST_ONLY = new Set(['set', 'put', 'was', 'were', 'did', 'had', 'found', 'told', 'left', 'laid', 'paid', 'spent', 'shot', 'lent', 'read', 'rebuilt', 'became', 'got', 'saw', 'heard']);
 /** The form of a verb. "Experienced in" describes a person rather than something done. */
-const verbForm = (word = ''): 'past' | 'ing' | 's' | null => {
+export const verbForm = (word = ''): 'past' | 'ing' | 's' | null => {
   const key = word.toLowerCase();
   if (key === 'experienced') return null;
   if (/[a-z]{2}ed$/.test(key) || PAST_ONLY.has(key) || PAST.has(key)) return 'past';

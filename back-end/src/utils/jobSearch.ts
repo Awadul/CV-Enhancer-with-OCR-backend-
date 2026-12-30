@@ -102,13 +102,18 @@ export interface Job {
   job_required_skills?: string[];
 }
 
-function formatSalary(min?: number, max?: number): string {
+/** Adzuna gives salaries in the currency of the country searched. */
+const CURRENCY: Record<string, string> = { us: '$', ca: 'C$', gb: '£', de: '€', fr: '€', nl: '€', pl: 'PLN ', au: 'A$', in: '₹', sg: 'S$', br: 'R$' };
+
+export function formatSalary(min?: number, max?: number, country = DEFAULT_COUNTRY): string {
+  const sign = CURRENCY[country] ?? '';
   if (!min && !max) return '';
   const fmt = (n: number) => {
-    if (n >= 1000) return `$${Math.round(n / 1000)}k`;
-    return `$${n}`;
+    if (n >= 1000) return `${sign}${Math.round(n / 1000)}k`;
+    return `${sign}${n}`;
   };
-  if (min && max) return `${fmt(min)} - ${fmt(max)}`;
+  if (min && max && fmt(min) !== fmt(max)) return `${fmt(min)} - ${fmt(max)}`;
+  if (min && max) return fmt(min);
   if (min) return `From ${fmt(min)}`;
   return `Up to ${fmt(max!)}`;
 }
@@ -125,7 +130,7 @@ function mapContractType(contractType?: string, contractTime?: string): string {
   return type || '';
 }
 
-function mapAdzunaJob(job: AdzunaJob): Job {
+function mapAdzunaJob(job: AdzunaJob, countryCode: string): Job {
   const locationParts = job.location?.area || [];
   const city = locationParts.length > 2 ? locationParts[locationParts.length - 1] : '';
   const state = locationParts.length > 1 ? locationParts[locationParts.length - 2] : '';
@@ -141,7 +146,7 @@ function mapAdzunaJob(job: AdzunaJob): Job {
     job_description: job.description?.slice(0, 1000) || '',
     job_apply_link: job.redirect_url || '',
     job_posted_at: job.created || '',
-    job_salary: formatSalary(job.salary_min, job.salary_max),
+    job_salary: formatSalary(job.salary_min, job.salary_max, countryCode),
     job_employment_type: mapContractType(job.contract_type, job.contract_time),
     job_is_remote: false,
     job_required_skills: [],
@@ -160,7 +165,7 @@ export async function searchJobs(query: string, page = 1, numPages = 1, country 
     return { status: 'ERROR', data: [] };
   }
 
-  const jobs = (result.results || []).map(mapAdzunaJob);
+  const jobs = (result.results || []).map(job => mapAdzunaJob(job, countryCode));
 
   return {
     status: jobs.length > 0 ? 'OK' : 'OK',

@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import { Router, Request, Response } from 'express';
 import { AccessRequest, requireUser } from '../middleware/aiAccess';
 import { billingUser, billingOrigin, checkoutPolicy, BillingPolicyError } from '../utils/billingPolicy';
+import { currentSubscription, planStep } from '../utils/planChange';
 import { reportError } from '../utils/errorReports';
 
 
@@ -28,6 +29,13 @@ function getSupabase() {
     supabase = createClient(supabaseUrl, supabaseServiceKey);
   }
   return supabase;
+}
+
+/** Read from Stripe, not our table, so a late or missed webhook can't lead to a second subscription. */
+async function customerSubscriptions(customer: string): Promise<Stripe.Subscription[]> {
+  const found: Stripe.Subscription[] = [];
+  for await (const subscription of getStripe().subscriptions.list({ customer, status: 'all', limit: 100 })) found.push(subscription);
+  return found;
 }
 
 const router = Router();
@@ -63,6 +71,34 @@ router.post('/stripe/create-checkout', requireUser, async (req: AccessRequest, r
         user_id: userId, stripe_customer_id: customerId,
       }, { onConflict: 'user_id' });
       if (error) throw error;
+    }
+    const step = planStep(await customerSubscriptions(customerId), priceId);
+    if (step.kind === 'refuse') throw new BillingPolicyError(409, step.message);
+    if (step.kind === 'billing') {
+      const portal = await s.billingPortal.sessions.create({ customer: customerId, return_url: cancelUrl });
+      return res.json({ url: portal.url });
+    }
+    if (step.kind === 'change') {
+      try {
+        // Stripe shows the new price and what is due, and changes nothing until the customer confirms.
+        const portal = await s.billingPortal.sessions.create({
+          customer: customerId, return_url: cancelUrl,
+          flow_data: {
+            type: 'subscription_update_confirm',
+            subscription_update_confirm: { subscription: step.subscriptionId, items: [{ id: step.itemId, price: priceId, quantity: 1 }] },
+            after_completion: { type: 'redirect', redirect: { return_url: successUrl } },
+          },
+        });
+        return res.json({ url: portal.url });
+      } catch (error) {
+        // Usually "Switch plan" is off in Stripe's portal settings. Never fall back to a second subscription.
+        reportError('Stripe refused a plan change', error);
+        throw new BillingPolicyError(409, 'We couldn’t open the plan change. Your plan is the same and you haven’t been charged. Contact support and we’ll sort it out.');
+      }
+    }
+    // A checkout left open in another tab could still be paid, which would start a second subscription.
+    for await (const open of s.checkout.sessions.list({ customer: customerId, status: 'open', limit: 100 })) {
+      await s.checkout.sessions.expire(open.id);
     }
     const session = await s.checkout.sessions.create({
       customer: customerId, mode: 'subscription',
@@ -214,7 +250,7 @@ router.post('/stripe/webhook', async (req: Request, res: Response) => {
 
       case 'customer.subscription.updated':
       case 'customer.subscription.deleted': {
-        const subscription = event.data.object as Stripe.Subscription;
+        let subscription = event.data.object as Stripe.Subscription;
         const customerId = typeof subscription.customer === 'string'
           ? subscription.customer
           : subscription.customer.id;
@@ -222,7 +258,7 @@ router.post('/stripe/webhook', async (req: Request, res: Response) => {
 
         const { data: userSub, error: findErr } = await sb
           .from('user_subscriptions')
-          .select('user_id')
+          .select('user_id, stripe_subscription_id')
           .eq('stripe_customer_id', customerId)
           .maybeSingle();
 
@@ -231,6 +267,7 @@ router.post('/stripe/webhook', async (req: Request, res: Response) => {
         }
 
         if (userSub?.user_id) {
+          subscription = currentSubscription(await customerSubscriptions(customerId), userSub.stripe_subscription_id, subscription);
           // Retrieve full price details to access nickname and product name
           const priceDetails = await getStripe().prices.retrieve(
             subscription.items.data[0]?.price?.id,
@@ -264,6 +301,7 @@ router.post('/stripe/webhook', async (req: Request, res: Response) => {
 
           console.log(`[Webhook] Updating subscription record in Supabase for user_id: ${userSub.user_id}`);
           const updatePayload: any = {
+            stripe_subscription_id: subscription.id,
             plan_id: subscription.status === 'active' ? planId : 'starter',
             status: status,
           };
