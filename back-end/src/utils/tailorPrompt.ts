@@ -2,19 +2,19 @@
 // ask for edits that pass it. After a change, run `npm run eval:live` and read the edits.
 export const BULLET_RULES = `How to edit a bullet:
 - Start with a plain, accurate verb for what was done: wrote, built, moved, added, gave, took, entered, counted, helped, met.
-- Cut padding such as "was responsible for", "duties included", "worked on", "various", "tasks such as".
+- Cut padding such as "various" and "tasks such as". Remove phrases like "was responsible for" only when the bullet already states the action the candidate took.
 - Put the fact this job cares about most near the start.
 - Keep every result and its figures. They are the strongest part of a CV.
 - Keep every number, name, tool, person, place and frequency, spelled the same way.
-- Keep the level of involvement. "Helped with entering orders" becomes "Helped enter orders", never "Entered orders", and never led, managed, mentored or conducted.
+- Keep the candidate's level of involvement for each action. "Helped with entering orders" becomes "Helped enter orders". Keep "worked on" or use "contributed to" when the candidate's exact role is unclear. Never infer that they implemented, owned or led the work. Leave the bullet alone if a shorter rewrite would lose that distinction.
 
 Never add:
 - a purpose, benefit or result, such as "to ensure accuracy", "improving performance" or "supporting the team". End the bullet when the facts end.
 - a skill, tool, method, number, or adjective about quality, such as "automated", "efficient" or "accurate".
 
 Examples:
-"Was responsible for the weekly rota for 12 staff" -> "Wrote the weekly rota for 12 staff"
-"Worked on emails to suppliers about late orders" -> "Emailed suppliers about late orders"
+"Was responsible for writing the weekly rota for 12 staff" -> "Wrote the weekly rota for 12 staff"
+"Worked on Redis caching and reduced p95 API latency from 780 ms to 310 ms in load tests" -> "Contributed to Redis caching and reduced p95 API latency from 780 ms to 310 ms in load tests"
 Wrong: "Managed staff scheduling to improve efficiency" (adds managing and a result)
 
 Before you answer, check each edit word by word against its bullet and remove anything the bullet does not say. Edit every bullet that has padding or a vague opening. Skip a bullet that is already clear, or where you would only swap one word for a similar one.`;

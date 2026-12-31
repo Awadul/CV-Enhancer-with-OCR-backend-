@@ -79,8 +79,14 @@ export function reviewableSuggestions(cvData: Item, proposed: unknown, jobDescri
   const edits = (Array.isArray(proposed) ? proposed : []).slice(0, 12).filter((entry: any) => entry &&
     ['experience', 'projects'].includes(entry.section) && fields.includes(entry.field) &&
     Number.isInteger(entry.itemIndex) && entry.itemIndex >= 0 && entry.itemIndex < 200 &&
-    ['current', 'improved', 'reason', 'itemLabel'].every(key => typeof entry[key] === 'string' && entry[key].length <= 6000) &&
-    worthwhileEdit(entry.current, entry.improved) && !overstatesRole(entry.current, entry.improved) && !unsupportedEdit(entry.current, entry.improved, jobDescription))
+    ['current', 'improved', 'reason', 'itemLabel'].every(key => typeof entry[key] === 'string' && entry[key].length <= 6000))
+    .filter(entry => {
+      const source = cvData[entry.section]?.[entry.itemIndex]?.[entry.field];
+      return (Array.isArray(source) ? source.includes(entry.current) : source === entry.current) &&
+        worthwhileEdit(entry.current, entry.improved) &&
+        !overstatesRole(entry.current, entry.improved) &&
+        !unsupportedEdit(entry.current, entry.improved, jobDescription);
+    })
     .map(({ section, field, itemIndex, itemLabel, current, improved, reason }: any) => ({ section, field, itemIndex, itemLabel, current, improved, reason }));
   return [...edits, ...orderingEdits(cvData, jobDescription)];
 }

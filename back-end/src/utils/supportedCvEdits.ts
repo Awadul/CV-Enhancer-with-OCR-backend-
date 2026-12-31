@@ -59,9 +59,9 @@ export function unsupportedEdit(evidence: string, proposed: string, jobDescripti
   return null;
 }
 
-const HELPED = /\b(?:helped|helping|assist|supported|supporting|contribut|involved|participat|took part|part of)/i;
-/** One line only: "Helped enter orders" must not become "Entered orders". */
-export const overstatesRole = (line: string, proposed: string) => HELPED.test(line) && !HELPED.test(proposed);
+const LIMITED_ROLE = /\b(?:helped|helping|assist|supported|supporting|contribut|involved|participat|took part|part of|work(?:ed|ing)\s+on\b|collaborat)/i;
+/** A line that only describes involvement needs that qualification in the rewrite. */
+export const overstatesRole = (line: string, proposed: string) => LIMITED_ROLE.test(line) && !LIMITED_ROLE.test(proposed);
 
 /** Whether a one-line suggestion is worth showing: it changes something and keeps every figure and named tool. */
 export const worthwhileEdit = (line: string, proposed: string) => {

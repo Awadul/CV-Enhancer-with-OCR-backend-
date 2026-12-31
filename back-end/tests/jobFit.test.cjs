@@ -33,11 +33,25 @@ test('incomplete CV sections are skipped', () => {
 });
 test('model edits are still checked, and may not drop a named tool', () => {
   const line = 'Built the shop in React and Node.js for 40 staff';
-  const kept = suggest(cv(), [
+  const stock = 'Was responsible for ordering office stock';
+  const data = cv();
+  data.experience[0].description[0] = stock;
+  const kept = suggest(data, [
     edit(line, 'Built the Node.js shop for 40 staff'), edit(line, 'Built the shop in React and Node.js on Kubernetes for 40 staff'),
-    edit('Was responsible for ordering office stock', 'Ordered office stock'), edit('Excel, React', 'React', { section: 'skills', field: 'skills' }),
+    edit(stock, 'Ordered office stock'), edit('Excel, React', 'React', { section: 'skills', field: 'skills' }),
   ]).filter(item => !item.order);
   assert.deepEqual(kept.map(item => item.improved), ['Ordered office stock']);
+});
+test('tailoring keeps the applicant’s level of responsibility and checks against the actual CV', () => {
+  const current = 'Worked on Redis caching and reduced p95 API latency from 780 ms to 310 ms in load tests.';
+  const data = cv({ experience: [{ description: [current] }], skills: [] });
+  const overstated = 'Implemented Redis caching and reduced p95 API latency from 780 ms to 310 ms in load tests.';
+  const faithful = 'Contributed to Redis caching and reduced p95 API latency from 780 ms to 310 ms in load tests.';
+  assert.deepEqual(suggest(data, [
+    edit(current, overstated),
+    edit(overstated, 'Reduced p95 API latency from 780 ms to 310 ms by implementing Redis caching in load tests.'),
+    edit(current, faithful),
+  ]).map(item => item.improved), [faithful]);
 });
 test('a new summary may use only the words of the CV', () => {
   const good = 'Web Developer who built the shop in React and Node.js for 40 staff.';

@@ -37,8 +37,14 @@ test('help given is not turned into work done alone', () => {
   assert.equal(kept('Developer who helped move the orders API to Go.'), 'Developer who helped move the orders API to Go.');
 });
 test('short verbs match in every form', () => {
-  const data = { title: 'Engineer', experience: [{ title: 'Engineer', description: ['Was responsible for visiting the site and taking photos', 'Worked on moving old endpoints to Python'] }] };
+  const data = { title: 'Engineer', experience: [{ title: 'Engineer', description: ['Was responsible for visiting the site and taking photos', 'Moved old endpoints to Python'] }] };
   for (const text of ['Engineer who took photos.', 'Engineer who moved old endpoints to Python.']) assert.equal(supportedSummary(data, text), text);
+});
+test('a summary preserves an explicitly limited role', () => {
+  const data = { title: 'Engineer', experience: [{ description: ['Worked on moving old endpoints to Python'] }] };
+  assert.equal(supportedSummary(data, 'Engineer who moved old endpoints to Python.'), '');
+  const faithful = 'Engineer who worked on moving old endpoints to Python.';
+  assert.equal(supportedSummary(data, faithful), faithful);
 });
 test('a figure stays with what it counted', () => {
   assert.equal(kept('Developer who answered 30 support emails a week.'), 'Developer who answered 30 support emails a week.');
