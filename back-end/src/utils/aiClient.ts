@@ -60,6 +60,10 @@ export function logSuccessfulTailoring({ provider, model }: AIRouting): void {
   console.info('[tailoring] completed', JSON.stringify({ provider, model }));
 }
 
+export function logSuccessfulImport({ provider, model }: AIRouting): void {
+  console.info('[cv-import] completed', JSON.stringify({ provider, model }));
+}
+
 /**
  * Sends a request to the first available provider, and to the next one when that provider is rate
  * limited or down. Each is tried once. `timeout` covers all attempts together.

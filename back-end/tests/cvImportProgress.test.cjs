@@ -43,9 +43,17 @@ test('successful upload tailoring logs routing separately from the JSON response
  }finally{await f.close();}
 });
 
-test('immediate import accepts no role and returns original CV without tailoring suggestions',async()=>{
- const f=await fixture(async()=>'Original CV text for a React developer',async(_text,title,description)=>{assert.equal(title,'');assert.equal(description,'');return {cvData:{summary:'Original CV'},summary:'Unwanted rewrite',suggestions:[{section:'projects',field:'description',itemIndex:0,itemLabel:'App',current:'Original',improved:'Rewrite',reason:'Test'}]};},true);
- try{const response=await fetch(f.url,{method:'POST',headers:{Accept:'application/x-ndjson'}});const events=(await response.text()).trim().split('\n').map(JSON.parse);const body=events.at(-1).body;assert.equal(body.cvData.summary,'Original CV');assert.equal(body.summary,'');assert.deepEqual(body.suggestions,[]);assert.ok(events.some(e=>e.stage==='Extracting your CV details'));}finally{await f.close();}
+test('successful import logs only routing and leaves the response unchanged',async t=>{
+ const info=t.mock.method(console,'info',()=>{});
+ const f=await fixture(async()=>'Original CV text for a React developer',async(_text,title,description)=>{assert.equal(title,'');assert.equal(description,'');return {cvData:{summary:'Original CV'},summary:'Unwanted rewrite',suggestions:[],routing:{provider:'groq',model:'openai/gpt-oss-120b',privateText:'secret'}};},true);
+ try{
+  const response=await fetch(f.url,{method:'POST',headers:{Accept:'application/x-ndjson'}});
+  const events=(await response.text()).trim().split('\n').map(JSON.parse);
+  const body=events.at(-1).body;
+  assert.equal(body.cvData.summary,'Original CV');assert.equal(body.summary,'');assert.deepEqual(body.suggestions,[]);
+  assert.equal(body.routing,undefined);assert.ok(events.some(e=>e.stage==='Extracting your CV details'));
+  assert.deepEqual(info.mock.calls.map(call=>call.arguments),[['[cv-import] completed','{"provider":"groq","model":"openai/gpt-oss-120b"}']]);
+ }finally{await f.close();}
 });
 
 test('a busy AI service is reported as busy, not as an unreadable CV',async()=>{

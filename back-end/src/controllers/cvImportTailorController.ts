@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { AIBusyError, createAIClient, logSuccessfulTailoring } from '../utils/aiClient';
+import { AIBusyError, createAIClient, logSuccessfulImport, logSuccessfulTailoring } from '../utils/aiClient';
 import { jobTerms, reviewableSuggestions, supportedSummary } from '../utils/jobFit';
 import { statedIn } from '../utils/supportedCvEdits';
 import { BULLET_RULES, NEW_SUMMARY_RULE } from '../utils/tailorPrompt';
@@ -49,7 +49,10 @@ return async (req: Request,res: Response) => {
     if (!res.destroyed) {
       if (streaming) { event({ type: 'result', body }); res.end(); }
       else res.json(body);
-      if (req.path !== '/cv/import' && result.routing) logSuccessfulTailoring(result.routing);
+      if (result.routing) {
+        if (req.path === '/cv/import') logSuccessfulImport(result.routing);
+        else logSuccessfulTailoring(result.routing);
+      }
     }
   } catch (error) {
     // Closing the page cancels the import, which is not a fault.
