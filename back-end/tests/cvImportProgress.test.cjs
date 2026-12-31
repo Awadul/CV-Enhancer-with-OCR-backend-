@@ -25,9 +25,22 @@ test('streamed failure never emits completion or raw provider errors',async()=>{
  const f=await fixture(async()=>{throw new Error('secret provider detail');},async()=>assert.fail());
  try{const response=await fetch(f.url,{method:'POST',headers:{Accept:'application/x-ndjson'}});const text=await response.text();const events=text.trim().split('\n').map(JSON.parse);assert.equal(events.at(-1).type,'error');assert.match(events.at(-1).body.message,/unchanged/);assert.doesNotMatch(text,/secret provider detail/);assert.ok(!events.some(e=>e.type==='result'||e.percent===100));}finally{await f.close();}
 });
-test('legacy callers keep the JSON response contract',async()=>{
- const f=await fixture(async()=>'React developer',async()=>({cvData:{summary:'React developer'},summary:'React developer',suggestions:[]}));
- try{const response=await fetch(f.url,{method:'POST'});assert.match(response.headers.get('content-type'),/application\/json/);assert.equal((await response.json()).cvData.summary,'React developer');}finally{await f.close();}
+test('successful upload tailoring logs routing separately from the JSON response',async t=>{
+ const info=t.mock.method(console,'info',()=>{});
+ const f=await fixture(async()=>'React developer',async()=>({
+  cvData:{summary:'React developer'},summary:'React developer',suggestions:[],
+  routing:{provider:'groq',model:'openai/gpt-oss-120b'},
+ }));
+ try{
+  const response=await fetch(f.url,{method:'POST'});
+  assert.match(response.headers.get('content-type'),/application\/json/);
+  const body=await response.json();
+  assert.equal(body.cvData.summary,'React developer');
+  assert.equal(body.routing,undefined);
+  assert.deepEqual(info.mock.calls.map(call=>call.arguments),[
+   ['[tailoring] completed','{"provider":"groq","model":"openai/gpt-oss-120b"}'],
+  ]);
+ }finally{await f.close();}
 });
 
 test('immediate import accepts no role and returns original CV without tailoring suggestions',async()=>{

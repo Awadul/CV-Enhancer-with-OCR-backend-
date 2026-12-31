@@ -1324,7 +1324,7 @@ export const sendToOpenAIForCVTailor = async (
   const openai = createAIClient({ timeout: 60000 });
   const cvJson = JSON.stringify(cvData, null, 2);
 
-  const response = await openai.chat.completions.create({
+  const { completion: response, routing } = await openai.chat.completions.createWithProvider({
     response_format: { type: 'json_object' },
     messages: [
       {
@@ -1346,7 +1346,7 @@ export const sendToOpenAIForCVTailor = async (
   raw = raw.trim();
 
   try {
-    return JSON.parse(raw);
+    return { ...JSON.parse(raw), routing };
   } catch (error) {
     reportError('The AI reply could not be read', error);
     return { summary: '', suggestions: [] };

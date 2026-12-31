@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { jobTerms, reviewableSuggestions, supportedSummary } from '../utils/jobFit';
 import { sendToOpenAIForCVTailor } from '../utils/openaiClient';
-import { sendIfBusy } from '../utils/aiClient';
+import { logSuccessfulTailoring, sendIfBusy } from '../utils/aiClient';
 import { reportError } from '../utils/errorReports';
 
 export const tailorCV = async (req: Request, res: Response) => {
@@ -28,6 +28,7 @@ export const tailorCV = async (req: Request, res: Response) => {
     const cv = typeof cvData === 'string' ? JSON.parse(cvData) : cvData;
     const suggestions = reviewableSuggestions(cv, result.suggestions, jobDescription, ['description']);
     res.json({ summary: supportedSummary(cv, result.summary, jobDescription), suggestions, jobTerms: jobTerms(cv, jobDescription), allowance: res.locals.tailoringAllowance });
+    if (result.routing) logSuccessfulTailoring(result.routing);
   } catch (error) {
     reportError('Error tailoring CV', error);
     if (sendIfBusy(error, res, { message: `${(error as Error).message} Your draft is unchanged. This attempt counts toward your allowance.`, allowance: res.locals.tailoringAllowance })) return;

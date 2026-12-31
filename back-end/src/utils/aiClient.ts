@@ -1,14 +1,14 @@
 import type { Response } from 'express';
 import OpenAI, { APIConnectionError, APIError, type ClientOptions } from 'openai';
-import type { ChatCompletion, ChatCompletionCreateParamsNonStreaming } from 'openai/resources/chat/completions';
+import type { ChatCompletionCreateParamsNonStreaming } from 'openai/resources/chat/completions';
 
 // All three accept the same requests, so one client serves them. They are tried in this order.
 // Groq's Qwen model follows the tailoring prompt best, but its free tier allows only 1,000 output
 // tokens a minute, which one or two requests use up.
 const PROVIDERS = [
-  { key: 'GROQ_API_KEY', baseURL: 'https://api.groq.com/openai/v1', model: 'openai/gpt-oss-120b' },
-  { key: 'GEMINI_API_KEY', baseURL: 'https://generativelanguage.googleapis.com/v1beta/openai/', model: 'gemini-3.5-flash-lite' },
-  { key: 'OPENAI_API_KEY', baseURL: 'https://api.openai.com/v1', model: 'gpt-4o' },
+  { provider: 'groq', key: 'GROQ_API_KEY', baseURL: 'https://api.groq.com/openai/v1', model: 'openai/gpt-oss-120b' },
+  { provider: 'gemini', key: 'GEMINI_API_KEY', baseURL: 'https://generativelanguage.googleapis.com/v1beta/openai/', model: 'gemini-3.5-flash-lite' },
+  { provider: 'openai', key: 'OPENAI_API_KEY', baseURL: 'https://api.openai.com/v1', model: 'gpt-4o' },
 ];
 const DEFAULT_TIMEOUT_MS = 10 * 60_000;
 const MAX_WAIT_MS = 24 * 60 * 60_000;
@@ -53,6 +53,12 @@ const unavailable = (error: unknown) => error instanceof APIConnectionError ||
   (error instanceof APIError && (error.status === 429 || (error.status ?? 0) >= 500));
 
 type Request = Omit<ChatCompletionCreateParamsNonStreaming, 'model' | 'reasoning_effort'>;
+type RequestOptions = { signal?: AbortSignal };
+type AIRouting = { provider: string; model: string };
+
+export function logSuccessfulTailoring({ provider, model }: AIRouting): void {
+  console.info('[tailoring] completed', JSON.stringify({ provider, model }));
+}
 
 /**
  * Sends a request to the first available provider, and to the next one when that provider is rate
@@ -62,17 +68,19 @@ export const createAIClient = ({ timeout = DEFAULT_TIMEOUT_MS, fetch }: Pick<Cli
   const providers = configured();
   if (!providers.length) throw new Error('No AI provider key is set.');
 
-  const create = async (request: Request, { signal }: { signal?: AbortSignal } = {}): Promise<ChatCompletion> => {
+  const createWithProvider = async (request: Request, { signal }: RequestOptions = {}) => {
     const deadline = Date.now() + timeout;
     let rateLimited = false;
     let failure: unknown;
-    for (const { key, baseURL, model } of providers) {
+    for (const { provider, key, baseURL, model } of providers) {
       if ((limitedUntil.get(key) ?? 0) > Date.now()) { rateLimited = true; continue; }
       const remaining = deadline - Date.now();
       if (failure && remaining <= 0) break;
       try {
         const client = new OpenAI({ apiKey: process.env[key], baseURL, fetch, timeout: remaining, maxRetries: 0 });
-        return await client.chat.completions.create({ ...request, ...modelOptions(model) }, { signal });
+        const completion = await client.chat.completions.create({ ...request, ...modelOptions(model) }, { signal });
+        // Use the model selected for the successful attempt. Only routing configuration enters the log.
+        return { completion, routing: { provider, model } };
       } catch (error) {
         if (signal?.aborted || !unavailable(error)) throw error;
         const { status, headers } = error as APIError;
@@ -83,5 +91,6 @@ export const createAIClient = ({ timeout = DEFAULT_TIMEOUT_MS, fetch }: Pick<Cli
     }
     throw rateLimited ? new AIBusyError() : failure;
   };
-  return { chat: { completions: { create } } };
+  const create = async (request: Request, options?: RequestOptions) => (await createWithProvider(request, options)).completion;
+  return { chat: { completions: { create, createWithProvider } } };
 };

@@ -64,6 +64,29 @@ test('a 429 from Groq is answered by Gemini with its own key and model options',
     assert.deepEqual(calls[1].body.messages, request.messages);
   }));
 
+test('success metadata follows the provider that answered and the log contains only routing fields', t =>
+  withProviders({ ...all, AI_MODEL: 'groq/custom-model' }, { [GROQ]: { status: 429 } }, async ({ ai, calls }) => {
+    const info = t.mock.method(console, 'info', () => {});
+    const client = ai.createAIClient({ fetch: async (url, init) => {
+      const host = new URL(url).hostname;
+      calls.push(host);
+      const status = host === GROQ ? 429 : 200;
+      return new Response(JSON.stringify(status === 200
+        ? { model: 'response-alias', choices: [{ message: { content: 'Private completion' } }] }
+        : { error: { message: 'Rate limited' } }), { status, headers: { 'content-type': 'application/json' } });
+    } });
+    const { routing, completion } = await client.chat.completions.createWithProvider({
+      messages: [{ role: 'user', content: 'Private CV and job description' }],
+    });
+    assert.deepEqual(calls, [GROQ, GEMINI]);
+    assert.deepEqual(routing, { provider: 'gemini', model: 'gemini-3.5-flash-lite' });
+    assert.equal(info.mock.callCount(), 0);
+    ai.logSuccessfulTailoring({ ...routing, completion });
+    assert.deepEqual(info.mock.calls.map(call => call.arguments), [
+      ['[tailoring] completed', '{"provider":"gemini","model":"gemini-3.5-flash-lite"}'],
+    ]);
+  }));
+
 test('server errors and lost connections move on, trying each provider once', () =>
   withProviders(all, { [GROQ]: { status: 503 }, [GEMINI]: () => { throw new TypeError('fetch failed'); } }, async ({ send, hosts }) => {
     assert.equal(await send(), OPENAI);
