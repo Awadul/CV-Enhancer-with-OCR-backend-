@@ -4,7 +4,7 @@ Backend for [mynext9to5.com](https://www.mynext9to5.com), which tailors a CV to 
 
 The main design constraint is that **the AI must not invent experience**. Suggested edits are checked in code before the user sees them, and nothing is applied without review.
 
-The React app lives in the separate [frontend repository](https://github.com/Awadul/CV-Enhancer-with-OCR-frontend). This project was previously called CareerOS.
+The React app lives in the separate `CV-Enhancer-with-OCR-frontend` repository. Try the [sample review](https://www.mynext9to5.com/tailor?demo=1) without an account.
 
 Read the [case study](docs/CASE_STUDY.md) for the main design decisions, or see how the [AI claim check is evaluated](back-end/evaluation/README.md).
 
@@ -43,24 +43,25 @@ A tailoring request goes through these steps:
 
 ## API
 
-Routes are served under `/api` and, for older clients, at the root.
+Use `/api` as the base path for every endpoint below. The [Express app](back-end/src/app.ts) also mounts file, trust and billing routes at the root for older clients. Health checks and browser error reports require the prefix.
 
 | Area | Endpoints | Access |
 | --- | --- | --- |
 | Tailoring | `POST /cv/import`, `/cv/tailor`, `/cv/tailor/upload`; `GET /cv/tailor/allowance` | Guest or signed in, database quota |
 | CV parsing | `POST /file/upload`, `/file/parse-text` | Signed in, database quota |
 | CV rewriting | `POST /resume/trim-one-page`, `/resume/fix-ats`, `/bios/generate` | Signed in, monthly plan quota |
-| CV wording | `POST /resume/polish`, `/resume/generate-bullet` | Signed in, account limit |
-| Career tools | `POST /cover-letter/generate`, `/skills/gap`, `/interview/prep`, `/interview/simulate`, `/interview/feedback`, `/salary/insights`, `/salary/compare`, `/career/roadmap`, `/linkedin/analyze` | Signed in, account limit |
+| CV polish | `POST /resume/polish` | Signed in, account rate limits and monthly plan quota |
+| Bullet suggestions | `POST /resume/generate-bullet` | Signed in, account rate limits |
+| Career tools | `POST /cover-letter/generate`, `/skills/gap`, `/interview/prep`, `/interview/simulate`, `/interview/feedback`, `/salary/insights`, `/salary/compare`, `/career/roadmap`, `/linkedin/analyze` | Signed in, account rate limits and monthly plan quotas |
 | ATS check | `POST /ats/check` | 1 guest scan per 30 days; monthly plan quota when signed in |
-| Keyword scan | `POST /ats/keyword-optimize` | 1 guest scan per 30 days; account limit when signed in |
+| Keyword scan | `POST /ats/keyword-optimize` | 1 guest scan per IP every 30 days. Signed-in scans use account rate limits and a monthly plan quota |
 | Text analysis | `POST /attention/analyze`, `/keyword/density` | Public, rate limited |
-| Jobs | `POST /jobs/search`, `/jobs/remote`, `/jobs/extract` | Public, rate limited |
+| Jobs | `POST /jobs/search`, `/jobs/remote`, `/jobs/extract` | Public, rate limited. Signed-in country searches also reserve a daily allowance |
 | Export | `POST /pdf/generate` | Public, rate limited, one render at a time |
-| Reviews and account | `/reviews/*`, `/support/requests`, `/account`, `/account/export` | See [`trustRoutes.ts`](back-end/src/routes/trustRoutes.ts) |
+| Reviews and account | `POST /reviews/create`, `/reviews/read`, `/reviews/comment`, `/support/requests`, `GET /account/export`, `DELETE /account` | See [`trustRoutes.ts`](back-end/src/routes/trustRoutes.ts) |
 | Errors | `POST /client-errors` | Public, 20 a minute. The browser reports its own failures here |
 | Health | `GET /health`, `/health/ready` | Public. `/health` shows the process is up and which commit runs; `/health/ready` also checks the database |
-| Billing | `/stripe/*` | See [`stripeRoutes.ts`](back-end/src/routes/stripeRoutes.ts) |
+| Billing | `GET /stripe/config`, `POST /stripe/create-checkout`, `/stripe/customer-portal`, `/stripe/webhook` | See [`stripeRoutes.ts`](back-end/src/routes/stripeRoutes.ts) |
 
 The account limit is 10 requests a minute and 100 a day, shared across the tools that use it.
 
@@ -71,11 +72,10 @@ You need Node.js 22.13 or newer and a Supabase project.
 ```sh
 cd back-end
 npm ci
-cp .env.example .env
-npm run dev
+cp .env.example .env  # for a new checkout only
 ```
 
-The API listens on `http://localhost:7000`.
+Fill in the development settings in `.env` before starting the server with `npm run dev`. The default origin is `http://localhost:7000` unless `PORT` is set. Use `GET /api/health` for liveness and `GET /api/health/ready` for database readiness.
 
 | Variable | Needed for |
 | --- | --- |
@@ -85,8 +85,8 @@ The API listens on `http://localhost:7000`.
 | `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | Country job search |
 | `STRIPE_*`, `FRONTEND_ORIGIN` | Billing. In Stripe’s customer portal settings, turn on **Switch plan** and add the Pro and Premium prices. It is off by default, and without it paying customers can’t change plan |
 | `ENABLE_OCR` | Reading scanned PDFs through `/file/upload` |
-| `TRUST_PROXY_HOPS` | Correct client IPs behind a proxy. Wrong values make guests share one limit |
-| `LOCAL_DISABLE_CHECK_LIMITS` | Skipping usage limits on localhost |
+| `TRUST_PROXY_HOPS` | Integer from 0 to 5, default 0. Match the number of trusted proxy hops. Wrong values make guests share one limit |
+| `LOCAL_DISABLE_CHECK_LIMITS` | Opt-in [development override](back-end/docs/LOCAL_CHECK_LIMITS.md) for selected checks on direct loopback requests |
 
 The service-role key bypasses row-level security. Never expose it to the browser.
 

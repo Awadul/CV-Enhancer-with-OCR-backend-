@@ -34,7 +34,7 @@ The same cases were then sent to a real model, Gemini. It overstated 3 of 31 bul
 - **An honest CV score.** The score is worked out by fixed rules, so the same CV always gets the same result. It is called a readiness score because no outside tool can know how an employer's system will rank someone.
 - **Quotas that fail closed.** Tailoring allowances are reserved in the database before a paid AI request. If the usage check is unavailable, the request is refused.
 - **Migrations tested on real PostgreSQL.** Tests run the SQL in a disposable in-process database and try to break it as an anonymous visitor, another user and the account owner.
-- **Loading only what a page needs.** The first-load script went from about 1,080 kB to 283 kB before compression, and the homepage photo from 11.7 MB to 165 kB.
+- **Loading pages on demand.** The workspace loads signed-in screens as needed. Run `npm run build` in the frontend application directory to compare the entry script and individual page chunks. Measure a cold page load separately to include images, fonts and other requests.
 
 ## What comes next
 

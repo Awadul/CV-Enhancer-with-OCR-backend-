@@ -1,6 +1,6 @@
 # Evaluating the AI claim check
 
-The product promises that AI edits do not invent experience. A language model cannot guarantee that, so every edit passes a check in code (`src/utils/supportedCvEdits.ts`) before anyone sees it. This folder measures that check.
+The [tailoring check](../src/utils/supportedCvEdits.ts) filters proposed edits for unsupported claims. These evaluations measure which edits it keeps and rejects. Cover letters use a separate check that flags sentences for review. Run the commands below from `back-end/`.
 
 - `cases.json`: 30 fictional CV lines from different jobs, each with a job description. Every case has two honest rewordings and two edits that invent something, labelled with what was invented.
 - `summaryCases.json`: 16 fictional CVs with honest summaries and summaries that join two true facts into a false one. The tests fail if one is judged wrongly.
