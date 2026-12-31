@@ -90,7 +90,7 @@ The API listens on `http://localhost:7000`.
 
 The service-role key bypasses row-level security. Never expose it to the browser.
 
-A new database needs the base schema and the release migrations. Follow [`migrations/README.md`](back-end/migrations/README.md) and test on staging first.
+A new database needs the base schema and the release migrations. Follow [`migrations/README.md`](back-end/migrations/README.md) and test on staging first. The October bundle contains only three migrations. Use the full ordered list for a new database.
 
 ## Test
 
@@ -98,7 +98,7 @@ A new database needs the base schema and the release migrations. Follow [`migrat
 npm run check:release
 ```
 
-This type-checks the code and runs every suite. It needs no credentials or hosted database: migrations and access rules run against an in-process Postgres (PGlite), and AI providers are stubbed. CI runs the same command.
+This type-checks the code and runs the release suites. It needs no credentials or hosted database: migrations and access rules run against an in-process Postgres (PGlite), and AI providers are stubbed. CI runs the same command.
 
 `tests/aiRoutes.test.cjs` lists every route as sign-in required or deliberately public. Adding a route without classifying it fails the build.
 
@@ -129,6 +129,14 @@ The build compiles TypeScript and installs Chrome inside the project directory s
 - PDF export handles one render at a time per process and asks clients to retry when busy.
 - Error records are kept in a local file. They are lost when a host replaces its disk on deploy, and nothing sends an alert.
 - OCR applies only when a PDF has no extractable text, and is not used by the guest import.
+
+## Maintenance notes
+
+- [Express setup](back-end/src/app.ts) accepts up to 5 MB for JSON and URL-encoded bodies. Stripe webhooks need the raw body before those parsers run. The PDF endpoint separately caps HTML at 2,000,000 UTF-8 bytes. Each process handles one export at a time and returns HTTP 503 with a five-second retry interval when busy.
+- [PDF generation](back-end/src/controllers/pdfController.ts) uses [headless Chrome](back-end/src/utils/pdfBrowser.ts) with page scripts disabled and restricted asset requests. It waits for fonts and measures `.cv-page-breakable` elements inside `#cv-preview-container`. Compare multi-page output with the frontend paginator after changing either implementation. Check the [project cache configuration](back-end/.puppeteerrc.cjs) if Chrome is missing after deployment.
+- [Provider selection](back-end/src/utils/aiClient.ts) tries configured providers in order, starting with Groq, then Gemini and OpenAI. Check [route definitions](back-end/src/routes/fileRoutes.ts) for access rules before testing import or parsing. Run `npm run test:ai-client` for fallback behavior and `npm run test:ats` for scoring and claim checks.
+- Every AI route requires sign-in or an explicit guest limit. Run `npm run test:ai-access` when changing routes. Keep generated bullets grounded in the supplied experience. The one-page trim endpoint shortens content without measuring the final PDF, so verify the resulting page count.
+- Add schema changes to the [migration list](back-end/migrations/README.md) and run `npm run test:migrations`. Keep service credentials on the server.
 
 ## Contributors
 
